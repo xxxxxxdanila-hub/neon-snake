@@ -1,78 +1,568 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Neon Snake 3.0</title>
-<style>
-body{background:#090910;color:#fff;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;user-select:none;touch-action:none;overflow:hidden}
-.top-bar{display:flex;justify-content:space-between;align-items:center;width:92vw;max-width:400px;margin-bottom:6px;font-size:13px;color:#a0a0c0}
-.nick-badge{background:#161626;border:1px solid #6c5ce7;color:#a29bfe;padding:3px 10px;border-radius:12px;cursor:pointer;font-weight:bold}
-.header{display:flex;justify-content:space-between;align-items:center;width:92vw;max-width:400px;margin-bottom:10px;font-weight:bold;font-size:15px}
-.score-box{color:#00f3ff;text-shadow:0 0 10px #00f3ff}.record-box{color:#ff007f;text-shadow:0 0 10px #ff007f}
-.pause-btn{background:#161626;color:#00f3ff;border:1px solid #00f3ff;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer}
-.wrap{position:relative;border:3px solid #00f3ff;border-radius:12px;box-shadow:0 0 25px rgba(0,243,255,.4);background:#0f0f1a;width:92vw;max-width:400px;aspect-ratio:1/1}
-canvas{display:block;border-radius:9px;width:100%;height:100%}
-.overlay{position:absolute;inset:0;background:rgba(9,9,16,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;text-align:center;padding:15px;z-index:5}
-.overlay h1{margin:0 0 6px;color:#00f3ff;text-shadow:0 0 15px #00f3ff;font-size:24px}
-.row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;justify-content:center}
-.chip{background:#181828;color:#a0a0c0;border:1px solid #333355;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:12px}
-.chip.active{background:rgba(0,243,255,.2);color:#00f3ff;border-color:#00f3ff}
-.btn{padding:10px 24px;font-size:14px;font-weight:bold;color:#090910;background:#00f3ff;border:none;border-radius:8px;cursor:pointer;box-shadow:0 0 15px #00f3ff;margin:4px;min-width:165px}
-.btn-pink{background:transparent;color:#ff007f;border:2px solid #ff007f;box-shadow:none}
-.btn-gold{background:transparent;color:#fdcb6e;border:2px solid #fdcb6e;box-shadow:none}
-.inp{background:#161626;border:2px solid #00f3ff;color:#fff;padding:10px;border-radius:8px;font-size:15px;text-align:center;margin:10px 0;width:75%;outline:none}
-.ach-list{width:90%;max-height:220px;overflow-y:auto;text-align:left;margin:8px 0;font-size:12px}
-.ach-item{background:#161626;padding:8px 10px;border-radius:8px;margin-bottom:6px;border-left:3px solid #333;opacity:.5}
-.ach-item.unlocked{border-left-color:#fdcb6e;opacity:1}
-.toast{position:fixed;top:-80px;left:50%;transform:translateX(-50%);background:#161626;border:2px solid #fdcb6e;color:#fff;padding:10px 18px;border-radius:12px;box-shadow:0 0 20px rgba(253,203,110,.6);z-index:99;transition:top .4s;font-size:13px;text-align:center}
-.toast.show{top:18px}
-.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:8px;margin-top:12px}
-.d-btn{background:#161626;border:2px solid #00f3ff;color:#00f3ff;border-radius:12px;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-@media(min-width:768px){.dpad{display:none}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Neon Snake 13.1</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body { background: radial-gradient(circle at 50% 20%, #15152b 0%, #07070d 85%); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; user-select: none; touch-action: none; overflow: hidden; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; width: 94vw; max-width: 432px; margin-bottom: 5px; font-size: 13px; color: #a0a0c0; }
+    .nick-badge { background: rgba(22,22,38,0.9); border: 1px solid #6c5ce7; color: #a29bfe; padding: 4px 12px; border-radius: 14px; cursor: pointer; font-weight: bold; }
+    .gem-badge { background: rgba(22,22,38,0.9); border: 1px solid #00f3ff; color: #00f3ff; padding: 4px 12px; border-radius: 14px; font-weight: bold; text-shadow: 0 0 8px rgba(0,243,255,0.6); }
+    .header { display: flex; justify-content: space-between; align-items: center; width: 94vw; max-width: 432px; margin-bottom: 5px; font-weight: 800; font-size: 15px; }
+    .score-box { color: #00f3ff; text-shadow: 0 0 12px rgba(0,243,255,0.7); }
+    .record-box { color: #ff007f; text-shadow: 0 0 12px rgba(255,0,127,0.7); }
+    .pause-btn { background: rgba(22,22,38,0.9); color: #00f3ff; border: 1px solid rgba(0,243,255,0.5); border-radius: 8px; padding: 4px 12px; font-weight: bold; cursor: pointer; }
+    .fury-bar { width: 94vw; max-width: 432px; background: linear-gradient(90deg, rgba(255,85,0,0.18), rgba(255,0,127,0.12)); border: 1px solid rgba(255,85,0,0.5); border-radius: 10px; padding: 4px 12px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: bold; color: #ff9f43; box-sizing: border-box; }
+    .fury-timer { color: #ff5500; font-family: monospace; font-size: 13px; }
+    .combo-box { width: 94vw; max-width: 432px; margin-bottom: 7px; display: flex; align-items: center; gap: 8px; }
+    .combo-track { flex: 1; height: 9px; background: #121220; border-radius: 8px; overflow: hidden; border: 1px solid #2a2a44; }
+    .combo-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f3ff, #ff007f, #ffd700); transition: width 0.1s linear; }
+    .combo-tag { font-size: 12px; font-weight: 900; color: #fdcb6e; min-width: 82px; text-align: right; }
+    .wrap { position: relative; border: 3px solid #00f3ff; border-radius: 16px; box-shadow: 0 0 30px rgba(0,243,255,0.35), inset 0 0 20px rgba(0,0,0,0.8); background: #0c0c16; width: 92vw; max-width: 410px; aspect-ratio: 1/1; transition: border-color 0.2s, box-shadow 0.2s; }
+    .wrap.shielded { border-color: #00ffaa; box-shadow: 0 0 35px rgba(0,255,170,0.75); }
+    .wrap.fury { border-color: #ff5500; box-shadow: 0 0 40px rgba(255,85,0,0.9); }
+    .wrap.shake { animation: shakeAnim 0.35s; border-color: #ff007f; box-shadow: 0 0 35px #ff007f; }
+    .wrap.pulse { border-color: #ffd700; box-shadow: 0 0 35px #ffd700; }
+    @keyframes shakeAnim { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-7px, 4px); } 40% { transform: translate(7px, -4px); } 60% { transform: translate(-5px, -3px); } 80% { transform: translate(5px, 3px); } }
+    canvas { display: block; border-radius: 13px; width: 100%; height: 100%; }
+    .overlay { position: absolute; inset: 0; background: rgba(8,8,15,0.95); backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 13px; text-align: center; padding: 10px; z-index: 5; }
+    .overlay h1 { margin: 0 0 4px; color: #00f3ff; text-shadow: 0 0 18px rgba(0,243,255,0.8); font-size: 20px; letter-spacing: 1px; }
+    .tabs { display: flex; gap: 4px; margin: 5px 0 7px; background: #131322; padding: 4px; border-radius: 10px; border: 1px solid #2a2a44; }
+    .tab-btn { background: transparent; color: #a0a0c0; border: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-weight: bold; font-size: 11px; transition: 0.2s; }
+    .tab-btn.active { background: linear-gradient(135deg, #00f3ff, #00b8d4); color: #090910; box-shadow: 0 0 10px rgba(0,243,255,0.5); }
+    .row { display: flex; gap: 5px; margin: 4px 0; flex-wrap: wrap; justify-content: center; max-width: 98%; }
+    .chip { background: #161626; color: #a0a0c0; border: 1px solid #333355; padding: 6px 9px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; }
+    .chip.active { background: rgba(0,243,255,0.18); color: #00f3ff; border-color: #00f3ff; }
+    .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; width: 92%; max-height: 155px; overflow-y: auto; margin: 4px 0; }
+    .shop-card { background: #151525; border: 1px solid #333355; border-radius: 9px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 11px; }
+    .shop-card.owned { border-color: #6c5ce7; }
+    .shop-card.equipped { border-color: #00f3ff; background: rgba(0,243,255,0.14); }
+    .price-tag { color: #00f3ff; font-weight: bold; font-size: 10.5px; }
+    .quest-box { width: 94%; max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin: 3px 0; }
+    .q-card { background: #151525; border: 1px solid #2e2e4a; border-radius: 9px; padding: 6px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; text-align: left; }
+    .q-btn { background: #00ffaa; color: #090910; border: none; border-radius: 6px; padding: 5px 8px; font-weight: bold; font-size: 10.5px; cursor: pointer; }
+    .q-btn:disabled { background: #26263a; color: #777; cursor: default; }
+    .btn { padding: 9px 18px; font-size: 13px; font-weight: 800; color: #090910; background: linear-gradient(135deg, #00f3ff, #00c8ff); border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 0 15px rgba(0,243,255,0.45); margin: 3px; min-width: 185px; }
+    .btn-pink { background: transparent; color: #ff007f; border: 2px solid #ff007f; box-shadow: none; }
+    .btn-gold { background: transparent; color: #fdcb6e; border: 2px solid #fdcb6e; box-shadow: none; }
+    .inp { background: #161626; border: 2px solid #00f3ff; color: #fff; padding: 9px; border-radius: 9px; font-size: 14px; text-align: center; margin: 8px 0; width: 75%; outline: none; }
+    .ach-list { width: 92%; max-height: 215px; overflow-y: auto; text-align: left; margin: 8px 0; font-size: 11.5px; }
+    .ach-item { background: #161626; padding: 7px 10px; border-radius: 8px; margin-bottom: 5px; border-left: 3px solid #333; opacity: 0.5; }
+    .ach-item.unlocked { border-left-color: #fdcb6e; opacity: 1; }
+    .toast { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); background: #161626; border: 2px solid #fdcb6e; color: #fff; padding: 10px 18px; border-radius: 12px; box-shadow: 0 0 25px rgba(253,203,110,0.6); z-index: 99; transition: top 0.4s; font-size: 13px; text-align: center; }
+    .toast.show { top: 18px; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 84px); grid-template-rows: repeat(2, 62px); gap: 10px; margin-top: 12px; }
+    .d-btn { background: linear-gradient(180deg, #1b1b30, #121222); border: 2px solid rgba(0,243,255,0.65); color: #00f3ff; border-radius: 16px; font-size: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .d-btn:active { background: #00f3ff; color: #090910; transform: scale(0.92); }
+    @media (min-width: 768px) { .dpad { display: none; } }
+  </style>
 </head>
 <body>
-<div class="toast" id="toast">🏆 <b id="toastTitle">Ачивка!</b><br><span id="toastDesc">Описание</span></div>
-<div class="top-bar"><span class="nick-badge" id="nickBadge">👤 Игрок</span><span id="achCount">🏆 0/5</span></div>
-<div class="header"><div class="score-box">СЧЁТ: <span id="score">0</span></div><button class="pause-btn" id="pauseTop">⏸ ПАУЗА</button><div class="record-box">РЕКОРД: <span id="record">0</span></div></div>
-<div class="wrap" id="wrap"><canvas id="game" width="400" height="400"></canvas>
-<div class="overlay" id="regOverlay" style="display:none"><h1>РЕГИСТРАЦИЯ</h1><p style="color:#a0a0c0;font-size:13px;margin:0">Введи свой никнейм для профиля</p><input class="inp" id="nickInput" maxlength="15" placeholder="Твой ник..."><button class="btn" id="saveNickBtn">ВОЙТИ В ИГРУ</button></div>
-<div class="overlay" id="overlay"><h1 id="title">NEON SNAKE 3.0</h1><p id="sub" style="color:#a0a0c0;margin:0;font-size:12px">Выбери режим и скин</p><div class="row" id="modes"><button class="chip active" data-mode="classic">🧱 Классика</button><button class="chip" data-mode="portal">🌀 Без стен</button><button class="chip" data-mode="hardcore">🔥 Хардкор</button></div><div class="row" id="skins"><button class="chip active" data-skin="#00f3ff">💎 Неон</button><button class="chip" data-skin="#00ff66">🧪 Токсик</button><button class="chip" data-skin="#ffd700">👑 Голд</button></div><button class="btn" id="startBtn">ИГРАТЬ</button><button class="btn btn-gold" id="achOpenBtn">🏆 МОИ АЧИВКИ</button></div>
-<div class="overlay" id="achOverlay" style="display:none"><h1 style="color:#fdcb6e;text-shadow:0 0 15px #fdcb6e">ТРОФЕИ</h1><div class="ach-list" id="achList"></div><button class="btn" id="achCloseBtn">НАЗАД</button></div>
-<div class="overlay" id="pauseOverlay" style="display:none"><h1 style="color:#fdcb6e">ПАУЗА</h1><button class="btn" id="resumeBtn" style="background:#fdcb6e">▶ ПРОДОЛЖИТЬ</button><button class="btn btn-pink" id="restartBtn">🔄 ЗАНОВО</button><button class="btn" style="background:transparent;color:#a0a0c0;border:2px solid #444" id="menuBtn">🏠 В МЕНЮ</button></div></div>
-<div class="dpad"><div></div><div class="d-btn" id="upBtn">▲</div><div></div><div class="d-btn" id="leftBtn">◀</div><div class="d-btn" id="downBtn">▼</div><div class="d-btn" id="rightBtn">▶</div></div>
-<script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),grid=20,tiles=20;
-let snake=[],dx=1,dy=0,ndx=1,ndy=0,food={x:10,y:10},gold=null,gTimer=0,sparks=[];
-let score=0,record=Number(localStorage.getItem('snakeRec')),loop=null,speed=110,mode='classic',skin='#00f3ff',paused=false,running=false;
-let nick=localStorage.getItem('snakeNick')?localStorage.getItem('snakeNick'):'';
-let unlocked=JSON.parse(localStorage.getItem('snakeAch')?localStorage.getItem('snakeAch'):'[]');
-const ACHS=[{id:'first',t:'Первая кровь',d:'Съешь первое яблоко'},{id:'gold',t:'Золотая лихорадка',d:'Поймай золотой шар'},{id:'s100',t:'Сотка на счету',d:'Набери 100 очков за игру'},{id:'hard',t:'Бесстрашный',d:'Набери 60 очков в Хардкоре'},{id:'portal',t:'Мастер порталов',d:'Пройди сквозь стену'}];
-document.getElementById('record').innerText=record;
-const tgBtn=document.createElement('button');tgBtn.className='btn';tgBtn.style.cssText='background:#24A1DE;color:#fff;box-shadow:0 0 15px #24A1DE;display:none';tgBtn.innerText='🚀 ФЛЕКСНУТЬ В ТГ';document.getElementById('overlay').appendChild(tgBtn);
-tgBtn.onclick=()=>{const url=location.href.startsWith('http')?location.href:'';const msg=`🐍 NEON SNAKE 3.0\n👤 Игрок: ${nick}\n🔥 Счёт: ${score} (Рекорд: ${record})\n🏆 Ачивки: ${unlocked.length}/${ACHS.length}\n\nПопробуй побить мой рекорд!`;window.open(`https://t.me{encodeURIComponent(url)}&text=${encodeURIComponent(msg)}`,'_blank');};
-function updateNickUI(){if(!nick)document.getElementById('regOverlay').style.display='flex';else{document.getElementById('regOverlay').style.display='none';document.getElementById('nickBadge').innerText='👤 '+nick;}document.getElementById('achCount').innerText=`🏆 ${unlocked.length}/${ACHS.length}`;}
-document.getElementById('saveNickBtn').onclick=()=>{const v=document.getElementById('nickInput').value.trim();if(v){nick=v;localStorage.setItem('snakeNick',nick);updateNickUI();beep(700,.15);}};
-document.getElementById('nickBadge').onclick=()=>{document.getElementById('nickInput').value=nick;document.getElementById('regOverlay').style.display='flex';};
-function unlock(id){if(unlocked.includes(id))return;unlocked.push(id);localStorage.setItem('snakeAch',JSON.stringify(unlocked));updateNickUI();const a=ACHS.find(x=>x.id===id);document.getElementById('toastTitle').innerText=a.t;document.getElementById('toastDesc').innerText=a.d;const t=document.getElementById('toast');t.classList.add('show');beep(900,.25,'triangle');setTimeout(()=>t.classList.remove('show'),3000);}
-document.getElementById('achOpenBtn').onclick=()=>{document.getElementById('achList').innerHTML=ACHS.map(a=>`<div class="ach-item ${unlocked.includes(a.id)?'unlocked':''}"><b>${unlocked.includes(a.id)?'🏆':'🔒'} ${a.t}</b><br>${a.d}</div>`).join('');document.getElementById('achOverlay').style.display='flex';};
-document.getElementById('achCloseBtn').onclick=()=>document.getElementById('achOverlay').style.display='none';
-document.querySelectorAll('#modes .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#modes .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;});
-document.querySelectorAll('#skins .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#skins .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');skin=b.dataset.skin;draw();});
-let audio=null;function beep(f,d,t='sine'){try{const AC=window.AudioContext?window.AudioContext:window.webkitAudioContext;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(e){}}
-function start(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dx=ndx=1;dy=ndy=0;score=0;gold=null;sparks=[];paused=false;running=true;speed=mode==='hardcore'?75:110;document.getElementById('score').innerText=0;tgBtn.style.display='none';document.getElementById('overlay').style.display='none';document.getElementById('pauseOverlay').style.display='none';document.getElementById('pauseTop').innerText='⏸ ПАУЗА';spawn();draw();clearInterval(loop);loop=setInterval(update,speed);}
-function toMenu(){running=false;paused=false;clearInterval(loop);tgBtn.style.display='none';document.getElementById('pauseOverlay').style.display='none';document.getElementById('title').innerText='NEON SNAKE 3.0';document.getElementById('title').style.color='#00f3ff';document.getElementById('sub').innerText='Выбери режим и скин';document.getElementById('startBtn').innerText='ИГРАТЬ';document.getElementById('overlay').style.display='flex';}
-function togglePause(){if(!running)return;paused=!paused;document.getElementById('pauseOverlay').style.display=paused?'flex':'none';document.getElementById('pauseTop').innerText=paused?'▶ ИГРАТЬ':'⏸ ПАУЗА';beep(paused?300:450,.1);}
-function spawn(){food={x:Math.floor(Math.random()*tiles),y:Math.floor(Math.random()*tiles)};if(snake.some(p=>p.x===food.x&&p.y===food.y))return spawn();if(!gold&&Math.random()<.28){gold={x:Math.floor(Math.random()*tiles),y:Math.floor(Math.random()*tiles)};gTimer=45;}}
-function addSparks(x,y,c){for(let i=0;i<12;i++)sparks.push({x:x*grid+10,y:y*grid+10,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:1,c});}
-function update(){if(paused)return;dx=ndx;dy=ndy;const head=snake.at(0);let h={x:head.x+dx,y:head.y+dy};const isOut=(h.x<0)+(h.x>=tiles)+(h.y<0)+(h.y>=tiles);if(mode==='portal'){if(isOut>0)unlock('portal');h.x=(h.x+tiles)%tiles;h.y=(h.y+tiles)%tiles;}else if(isOut>0)return over();if(snake.some(p=>p.x===h.x&&p.y===h.y))return over();snake.unshift(h);if(gold&&--gTimer<=0)gold=null;let ate=false;if(h.x===food.x&&h.y===food.y){score+=mode==='hardcore'?20:10;beep(600,.1,'triangle');addSparks(food.x,food.y,'#ff007f');unlock('first');spawn();ate=true;if(score%50===0&&speed>50){speed-=6;clearInterval(loop);loop=setInterval(update,speed);}}if(gold&&h.x===gold.x&&h.y===gold.y){score+=mode==='hardcore'?100:50;beep(880,.2);addSparks(gold.x,gold.y,'#ffd700');unlock('gold');gold=null;ate=true;}if(ate){document.getElementById('score').innerText=score;if(score>=100)unlock('s100');if(mode==='hardcore'&&score>=60)unlock('hard');if(score>record){record=score;document.getElementById('record').innerText=record;localStorage.setItem('snakeRec',record);}}else snake.pop();draw();}
-function draw(){ctx.fillStyle='#0f0f1a';ctx.fillRect(0,0,400,400);ctx.strokeStyle='rgba(0,243,255,.05)';for(let i=0;i<tiles;i++){ctx.beginPath();ctx.moveTo(i*grid,0);ctx.lineTo(i*grid,400);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*grid);ctx.lineTo(400,i*grid);ctx.stroke();}ctx.shadowBlur=15;ctx.shadowColor='#ff007f';ctx.fillStyle='#ff007f';ctx.beginPath();ctx.arc(food.x*grid+10,food.y*grid+10,8,0,7);ctx.fill();if(gold){ctx.shadowColor='#ffd700';ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(gold.x*grid+10,gold.y*grid+10,9,0,7);ctx.fill();}snake.forEach((p,i)=>{ctx.shadowBlur=i===0?20:8;ctx.shadowColor=skin;ctx.fillStyle=i===0?'#fff':skin;ctx.fillRect(p.x*grid+1,p.y*grid+1,grid-2,grid-2);});sparks.forEach((s,i)=>{s.x+=s.vx;s.y+=s.vy;s.life-=.08;if(s.life<=0)sparks.splice(i,1);else{ctx.globalAlpha=s.life;ctx.fillStyle=s.c;ctx.fillRect(s.x,s.y,4,4);ctx.globalAlpha=1;}});ctx.shadowBlur=0;}
-function over(){running=false;clearInterval(loop);beep(150,.35,'sawtooth');document.getElementById('title').innerText='GAME OVER';document.getElementById('title').style.color='#ff007f';document.getElementById('sub').innerText=`${nick}, твой счёт: ${score}`;document.getElementById('startBtn').innerText='ЕЩЁ РАЗ';tgBtn.style.display='inline-block';document.getElementById('overlay').style.display='flex';}
-function setDir(x,y){if(!paused){if(x!==0&&dx===0){ndx=x;ndy=y;}if(y!==0&&dy===0){ndx=x;ndy=y;}}}
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','p','з'].includes(k)&&document.activeElement.tagName!=='INPUT'){e.preventDefault();return togglePause();}if(['arrowup','w','ц'].includes(k))setDir(0,-1);else if(['arrowdown','s','ы'].includes(k))setDir(0,1);else if(['arrowleft','a','ф'].includes(k))setDir(-1,0);else if(['arrowright','d','в'].includes(k))setDir(1,0);});
-document.getElementById('upBtn').onpointerdown=e=>{e.preventDefault();setDir(0,-1);};document.getElementById('downBtn').onpointerdown=e=>{e.preventDefault();setDir(0,1);};document.getElementById('leftBtn').onpointerdown=e=>{e.preventDefault();setDir(-1,0);};document.getElementById('rightBtn').onpointerdown=e=>{e.preventDefault();setDir(1,0);};
-let tx=0,ty=0;const wrap=document.getElementById('wrap');wrap.ontouchstart=e=>{tx=e.touches.item(0).clientX;ty=e.touches.item(0).clientY;};wrap.ontouchend=e=>{const t=e.changedTouches.item(0),dx0=t.clientX-tx,dy0=t.clientY-ty;if(Math.max(Math.abs(dx0),Math.abs(dy0))>20)Math.abs(dx0)>Math.abs(dy0)?setDir(dx0>0?1:-1,0):setDir(0,dy0>0?1:-1);};
-document.getElementById('startBtn').onclick=start;document.getElementById('pauseTop').onclick=togglePause;document.getElementById('resumeBtn').onclick=togglePause;document.getElementById('restartBtn').onclick=start;document.getElementById('menuBtn').onclick=toMenu;updateNickUI();draw();
-</script>
+  <div class="toast" id="toast">🏆 <b id="toastTitle">Уведомление</b><br><span id="toastDesc">Описание</span></div>
+  <div class="top-bar">
+    <span class="nick-badge" id="nickBadge">👤 Игрок</span>
+    <div>
+      <span id="shieldBadge" style="display:none;color:#00ffaa;margin-right:6px">🛡️</span>
+      <span id="timerBadge" style="display:none;color:#fdcb6e;margin-right:6px">⏱ 60с</span>
+      <span class="gem-badge">💎 <span id="gemCount">0</span></span>
+    </div>
+  </div>
+  <div class="header">
+    <div class="score-box">СЧЁТ: <span id="score">0</span></div>
+    <button class="pause-btn" id="pauseTop">⏸ ПАУЗА</button>
+    <div class="record-box">РЕКОРД: <span id="record">0</span></div>
+  </div>
+  <div class="fury-bar">
+    <span>🔥 РЕКОРД ЯРОСТИ: <b id="furyRecVal" style="color:#fff">0</b></span>
+    <span class="fury-timer" id="furyTimerVal">Набей x5!</span>
+  </div>
+  <div class="combo-box">
+    <div class="combo-track"><div class="combo-fill" id="comboFill"></div></div>
+    <div class="combo-tag" id="comboTag">КОМБО x1</div>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="game" width="432" height="432"></canvas>
+    <div class="overlay" id="regOverlay" style="display:none">
+      <h1>ПРОФИЛЬ</h1>
+      <input class="inp" id="nickInput" maxlength="15" placeholder="Твой ник...">
+      <button class="btn" id="saveNickBtn">ВОЙТИ</button>
+      <button class="btn btn-pink" id="resetDataBtn" style="margin-top:10px;font-size:11px">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
+    </div>
+    <div class="overlay" id="overlay">
+      <h1 id="title">NEON SNAKE 13.1</h1>
+      <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">Выполняй квесты, копи 💎 и бей рекорды</p>
+      <div class="tabs" id="menuTabs">
+        <button class="tab-btn active" data-tab="tabMode">🎮 Игра</button>
+        <button class="tab-btn" data-tab="tabQuests">📅 Квесты</button>
+        <button class="tab-btn" data-tab="tabShop">🛒 Магазин</button>
+        <button class="tab-btn" data-tab="tabRef">👥 Друзья</button>
+      </div>
+      <div class="row tab-panel" id="tabMode">
+        <button class="chip active" data-mode="classic">🧱 Классика</button>
+        <button class="chip" data-mode="portal">🌀 Без стен</button>
+        <button class="chip" data-mode="hardcore">🔥 Хардкор</button>
+        <button class="chip" data-mode="blitz">⚡ Блиц 60с</button>
+      </div>
+      <div class="quest-box tab-panel" id="tabQuests" style="display:none"></div>
+      <div class="shop-grid tab-panel" id="tabShop" style="display:none"></div>
+      <div class="row tab-panel" id="tabRef" style="display:none;flex-direction:column;align-items:center;gap:5px;width:92%">
+        <div style="font-size:11px;color:#a29bfe">Бонус: <b id="refStatusTxt" style="color:#fff">+25 💎 тебе / +20 💎 другу</b></div>
+        <input class="inp" id="refLinkInp" readonly style="margin:2px 0;padding:6px;font-size:11px;width:92%;color:#00f3ff">
+        <div style="display:flex;gap:6px">
+          <button class="chip" id="copyRefBtn" style="border-color:#00f3ff;color:#00f3ff">📋 Копировать</button>
+          <button class="chip" id="sendRefBtn" style="background:#6c5ce7;color:#fff;border-color:#6c5ce7">🚀 Позвать в ТГ</button>
+        </div>
+      </div>
+      <button class="btn" id="startBtn" style="margin-top:6px">ИГРАТЬ</button>
+      <button class="btn btn-gold" id="achOpenBtn">🏆 АЧИВКИ (<span id="achBtnCnt">0</span>/16)</button>
+      <button class="btn" id="tgShareBtn" style="background:#24A1DE;color:#fff;display:none">🚀 ФЛЕКСНУТЬ В ТГ</button>
+    </div>
+    <div class="overlay" id="confirmOverlay" style="display:none;z-index:8">
+      <h1 style="color:#fdcb6e">ПОКУПКА СКИНА</h1>
+      <p id="confirmText" style="color:#fff;font-size:14px;margin:10px 0">Купить скин?</p>
+      <p id="confirmBal" style="color:#a0a0c0;font-size:12px;margin:0 0 12px">Баланс: 0 💎</p>
+      <button class="btn" id="confirmYesBtn" style="background:#00ffaa;color:#090910;box-shadow:0 0 15px #00ffaa">✅ ПОДТВЕРДИТЬ</button>
+      <button class="btn btn-pink" id="confirmNoBtn">❌ ОТМЕНА</button>
+    </div>
+    <div class="overlay" id="achOverlay" style="display:none">
+      <h1 style="color:#fdcb6e">ТРОФЕИ (16)</h1>
+      <div class="ach-list" id="achList"></div>
+      <button class="btn" id="achCloseBtn">НАЗАД</button>
+    </div>
+    <div class="overlay" id="pauseOverlay" style="display:none">
+      <h1 style="color:#fdcb6e">ПАУЗА</h1>
+      <button class="btn" id="resumeBtn" style="background:#fdcb6e">▶ ПРОДОЛЖИТЬ</button>
+      <button class="btn btn-pink" id="restartBtn">🔄 ЗАНОВО</button>
+      <button class="btn" id="menuBtn" style="background:transparent;color:#a0a0c0;border:2px solid #444">🏠 В МЕНЮ</button>
+    </div>
+  </div>
+  <div class="dpad">
+    <div></div><div class="d-btn" id="upBtn">▲</div><div></div>
+    <div class="d-btn" id="leftBtn">◀</div><div class="d-btn" id="downBtn">▼</div><div class="d-btn" id="rightBtn">▶</div>
+  </div>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const grid = 18, tiles = 24, FIVE_HOURS = 5 * 3600 * 1000;
+    const FOOD_POOL = new Array('🍎', '🍕', '🍔', '🍓', '🍒', '🍩', '🌮', '🍉', '⚡', '🍇');
+    let snake = [], dx = 1, dy = 0, dirQueue = [];
+    let food = {x: 12, y: 12, icon: '🍎'}, gold = null, gTimer = 0, gemItem = null, gemTimer = 0;
+    let shieldItem = null, sTimer = 0, hasShield = false, pendingSkin = null;
+    let bombs = [], particles = [], floaters = [];
+    let hue = 0, eatenRun = 0, shieldsRun = 0, furyCountRun = 0, score = 0, furyScore = 0, timeLeft = 60, speed = 105;
+    let combo = 1, comboTime = 0, maxComboTime = 45;
+    let mode = 'classic', skin = '#00f3ff';
+    let paused = false, running = false, loop = null, blitzInt = null;
+    let record = Number(localStorage.getItem('snakeRec')) ? Number(localStorage.getItem('snakeRec')) : 0;
+    let furyRec = Number(localStorage.getItem('snakeFuryRec')) ? Number(localStorage.getItem('snakeFuryRec')) : 0;
+    let furyExp = Number(localStorage.getItem('snakeFuryExp')) ? Number(localStorage.getItem('snakeFuryExp')) : 0;
+    let gems = Number(localStorage.getItem('snakeGems')) ? Number(localStorage.getItem('snakeGems')) : 0;
+    let nick = localStorage.getItem('snakeNick') ? localStorage.getItem('snakeNick') : '';
+    let ownedSkins = JSON.parse(localStorage.getItem('snakeOwnedSkins') ? localStorage.getItem('snakeOwnedSkins') : '["#00f3ff"]');
+    let myRefCode = localStorage.getItem('snakeMyRef') ? localStorage.getItem('snakeMyRef') : 'ref_' + Math.floor(10000 + Math.random() * 90000);
+    localStorage.setItem('snakeMyRef', myRefCode);
+
+    const SHOP_SKINS = [
+      {id:'#00f3ff', name:'💎 Неон', price:0}, {id:'#00ff66', name:'🧪 Токсик', price:15},
+      {id:'#ff5500', name:'🔥 Магма', price:30}, {id:'#ffd700', name:'👑 Голд', price:50},
+      {id:'#bd00ff', name:'🔮 Кибер', price:80}, {id:'rgb', name:'🌈 RGB', price:120}
+    ];
+    const ACHS = [
+      {id:'first', t:'Первая кровь', d:'Съешь первую еду'}, {id:'gem1', t:'Охотник за 💎', d:'Подбери кристалл на поле'},
+      {id:'friendly', t:'Дружелюбный', d:'Пригласи друга по ссылке'}, {id:'buyer', t:'Шопоголик', d:'Купи скин в магазине'},
+      {id:'daily3', t:'Постоянный клиент', d:'Зайди в игру 3 дня подряд'}, {id:'fury', t:'Искра Ярости', d:'Впервые набей комбо x5'},
+      {id:'fury3', t:'Берсерк', d:'Активируй Ярость x5 три раза за 1 игру'}, {id:'fury500', t:'Пламя арены', d:'Набей 500 очков Ярости за 1 игру'},
+      {id:'sapper', t:'Сапёр', d:'Подорвись на бомбе под щитом'}, {id:'tank', t:'Непробиваемый', d:'Активируй 3 щита за одну игру'},
+      {id:'eat30', t:'Обжора', d:'Съешь 30 единиц еды за одну игру'}, {id:'eat50', t:'Марафонец', d:'Съешь 50 единиц еды за одну игру'},
+      {id:'hard300', t:'Железный человек', d:'Набери 300 очков в Хардкоре'}, {id:'blitz400', t:'Повелитель времени', d:'Набери 400 очков в Блице'},
+      {id:'rich250', t:'Кристальный магнат', d:'Накопи 250 💎 в кошельке'}, {id:'s800', t:'Бог Неона', d:'Набери 800 очков за одну игру'}
+    ];
+    let rawUnlocked = JSON.parse(localStorage.getItem('snakeAch') ? localStorage.getItem('snakeAch') : '[]');
+    let unlocked = rawUnlocked.filter(id => ACHS.some(a => a.id === id));
+    localStorage.setItem('snakeAch', JSON.stringify(unlocked));
+    document.getElementById('record').innerText = record;
+    const TODAY_STR = new Date().toDateString();
+    const DAY_REWARDS = new Array(10, 15, 20, 25, 30, 40, 50);
+    let dailyState = JSON.parse(localStorage.getItem('snakeDaily') ? localStorage.getItem('snakeDaily') : 'null');
+    if (!dailyState || dailyState.date !== TODAY_STR) {
+      let streak = 1;
+      if (dailyState) {
+        const diffDays = Math.round((new Date(TODAY_STR) - new Date(dailyState.date)) / 86400000);
+        streak = diffDays === 1 ? (dailyState.streak % 7) + 1 : 1;
+      }
+      dailyState = {
+        date: TODAY_STR, streak: streak, loginClaimed: false,
+        q: [
+          {id:'eat', text:'Съешь 25 единиц еды', cur:0, max:25, rew:15, done:false},
+          {id:'fury', text:'Набей комбо x5 (2 раза)', cur:0, max:2, rew:20, done:false},
+          {id:'score', text:'Набери 250 очков за 1 игру', cur:0, max:250, rew:25, done:false}
+        ]
+      };
+      localStorage.setItem('snakeDaily', JSON.stringify(dailyState));
+    }
+    function saveDaily() { localStorage.setItem('snakeDaily', JSON.stringify(dailyState)); }
+    function addQuestProgress(type, val, isMax = false) {
+      let changed = false;
+      dailyState.q.forEach(item => {
+        if (item.id === type && !item.done) {
+          item.cur = isMax ? Math.max(item.cur, val) : item.cur + val;
+          if (item.cur >= item.max) item.cur = item.max;
+          changed = true;
+        }
+      });
+      if (changed) saveDaily();
+    }
+    function renderQuests() {
+      const box = document.getElementById('tabQuests');
+      const loginRew = DAY_REWARDS[dailyState.streak - 1];
+      let html = `<div class="q-card" style="border-color:#fdcb6e"><div><b>🎁 Вход: День ${dailyState.streak}/7</b><br><span style="color:#a0a0c0">Награда: +${loginRew} 💎</span></div><button class="q-btn" id="claimLoginBtn" ${dailyState.loginClaimed?'disabled':''}>${dailyState.loginClaimed?'Получено':'Забрать'}</button></div>`;
+      html += dailyState.q.map((item, idx) => {
+        const ready = item.cur >= item.max && !item.done;
+        const lbl = item.done ? '✅ Готово' : (ready ? `Забрать +${item.rew} 💎` : `${item.cur}/${item.max}`);
+        return `<div class="q-card"><div><b>${item.text}</b><br><span style="color:#00f3ff">Награда: +${item.rew} 💎</span></div><button class="q-btn q-claim" data-idx="${idx}" ${ready?'':'disabled'}>${lbl}</button></div>`;
+      }).join('');
+      box.innerHTML = html;
+      const lBtn = document.getElementById('claimLoginBtn');
+      if (lBtn) lBtn.onclick = () => {
+        if (dailyState.loginClaimed) return;
+        dailyState.loginClaimed = true; saveDaily(); addGems(loginRew);
+        if (dailyState.streak >= 3) unlock('daily3');
+        renderQuests(); beep(880, 0.25, 'triangle'); showToast('🎁 Бонус за вход!', '+' + loginRew + ' 💎 зачислено');
+      };
+      box.querySelectorAll('.q-claim').forEach(b => b.onclick = () => {
+        const qItem = dailyState.q[Number(b.dataset.idx)];
+        if (qItem.cur >= qItem.max && !qItem.done) {
+          qItem.done = true; saveDaily(); addGems(qItem.rew); renderQuests();
+          beep(920, 0.25, 'triangle'); showToast('🎯 Квест выполнен!', '+' + qItem.rew + ' 💎 зачислено');
+        }
+      });
+    }
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
+    function haptic(style = 'light') {
+      try { if (tg && tg.HapticFeedback) { if (style === 'error') tg.HapticFeedback.notificationOccurred('error'); else if (style === 'success') tg.HapticFeedback.notificationOccurred('success'); else tg.HapticFeedback.impactOccurred(style); } } catch (e) {}
+    }
+    let audio = null;
+    function beep(f, d, t = 'sine') {
+      try {
+        const AC = window.AudioContext ? window.AudioContext : window.webkitAudioContext;
+        if (!audio) audio = new AC();
+        if (audio.state === 'suspended') audio.resume();
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = t; o.frequency.value = f;
+        g.gain.setValueAtTime(0.08, audio.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + d);
+        o.connect(g); g.connect(audio.destination);
+        o.start(); o.stop(audio.currentTime + d);
+      } catch (e) {}
+    }
+    function showToast(title, desc) {
+      document.getElementById('toastTitle').innerText = title; document.getElementById('toastDesc').innerText = desc;
+      const t = document.getElementById('toast'); t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+    function updateFuryRecUI() {
+      const now = Date.now();
+      if (furyRec > 0 && now >= furyExp) {
+        furyRec = 0; furyExp = 0; localStorage.setItem('snakeFuryRec', 0); localStorage.setItem('snakeFuryExp', 0);
+        showToast('💨 Рекорд Ярости сгорел!', 'Прошло 5 часов без обновления');
+      }
+      document.getElementById('furyRecVal').innerText = furyRec;
+      const tEl = document.getElementById('furyTimerVal');
+      if (furyRec <= 0) { tEl.innerText = 'Набей x5!'; return; }
+      const diff = Math.max(0, Math.floor((furyExp - now) / 1000));
+      const h = Math.floor(diff / 3600), m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0'), s = String(diff % 60).padStart(2, '0');
+      tEl.innerText = '⏳ ' + h + ':' + m + ':' + s;
+    }
+    setInterval(updateFuryRecUI, 1000);
+    function addGems(amount) {
+      gems += amount; localStorage.setItem('snakeGems', gems);
+      document.getElementById('gemCount').innerText = gems;
+      if (gems >= 250) unlock('rich250');
+      renderShop();
+    }
+    function renderShop() {
+      const box = document.getElementById('tabShop');
+      box.innerHTML = SHOP_SKINS.map(s => {
+        const isOwned = ownedSkins.includes(s.id), isEq = skin === s.id;
+        let label = isEq ? '✅ Надето' : (isOwned ? 'Выбрать' : 'Купить: ' + s.price + ' 💎');
+        return `<div class="shop-card ${isOwned?'owned':''} ${isEq?'equipped':''}" data-id="${s.id}"><b>${s.name}</b><span class="price-tag">${label}</span></div>`;
+      }).join('');
+      box.querySelectorAll('.shop-card').forEach(card => card.onclick = () => {
+        const sObj = SHOP_SKINS.find(x => x.id === card.dataset.id);
+        if (ownedSkins.includes(sObj.id)) { skin = sObj.id; renderShop(); draw(); beep(650, 0.1); haptic('light'); }
+        else if (gems >= sObj.price) {
+          pendingSkin = sObj;
+          document.getElementById('confirmText').innerText = 'Купить скин «' + sObj.name + '» за ' + sObj.price + ' 💎?';
+          document.getElementById('confirmBal').innerText = 'Твой баланс: ' + gems + ' 💎';
+          document.getElementById('confirmOverlay').style.display = 'flex'; beep(550, 0.08);
+        } else { beep(170, 0.2, 'sawtooth'); haptic('error'); showToast('❌ Не хватает 💎', 'Нужно ' + sObj.price + ' 💎 (у тебя ' + gems + ')'); }
+      });
+    }
+    document.getElementById('confirmYesBtn').onclick = () => {
+      document.getElementById('confirmOverlay').style.display = 'none';
+      if (!pendingSkin || gems < pendingSkin.price) return;
+      addGems(-pendingSkin.price); ownedSkins.push(pendingSkin.id);
+      localStorage.setItem('snakeOwnedSkins', JSON.stringify(ownedSkins));
+      skin = pendingSkin.id; unlock('buyer'); renderShop(); draw(); beep(880, 0.25, 'triangle'); haptic('success');
+      showToast('🎉 Куплено!', 'Скин ' + pendingSkin.name + ' надет'); pendingSkin = null;
+    };
+    document.getElementById('confirmNoBtn').onclick = () => { pendingSkin = null; document.getElementById('confirmOverlay').style.display = 'none'; beep(350, 0.08); };
+    function updateNickUI() {
+      if (!nick) document.getElementById('regOverlay').style.display = 'flex';
+      else { document.getElementById('regOverlay').style.display = 'none'; document.getElementById('nickBadge').innerText = '👤 ' + nick; }
+      document.getElementById('gemCount').innerText = gems; document.getElementById('achBtnCnt').innerText = unlocked.length;
+      renderShop(); renderQuests(); updateFuryRecUI();
+    }
+    document.getElementById('saveNickBtn').onclick = () => {
+      const val = document.getElementById('nickInput').value.trim();
+      if (val) { nick = val; localStorage.setItem('snakeNick', nick); updateNickUI(); beep(700, 0.15); }
+    };
+    document.getElementById('nickBadge').onclick = () => { document.getElementById('nickInput').value = nick; document.getElementById('regOverlay').style.display = 'flex'; };
+    document.getElementById('resetDataBtn').onclick = () => { localStorage.clear(); location.reload(); };
+    function getRefUrl() { return 'https://t.me' + myRefCode; }
+    function updateRefUI() {
+      document.getElementById('refLinkInp').value = getRefUrl();
+      if (localStorage.getItem('snakeRefRewarded') === '1') document.getElementById('refStatusTxt').innerText = '✅ Награда +25 💎 получена! Друг получит +20 💎';
+    }
+    function rewardReferral() {
+      if (localStorage.getItem('snakeRefRewarded') === '1') return;
+      localStorage.setItem('snakeRefRewarded', '1'); addGems(25); unlock('friendly'); updateRefUI();
+      showToast('🤝 +25 💎 за друга!', 'Ачивка «Дружелюбный» получена');
+    }
+    document.getElementById('copyRefBtn').onclick = () => {
+      const url = getRefUrl(); if (navigator.clipboard) navigator.clipboard.writeText(url);
+      beep(700, 0.1); showToast('📋 Ссылка скопирована!', 'Отправь её другу в Telegram');
+    };
+    document.getElementById('sendRefBtn').onclick = () => {
+      const url = getRefUrl();
+      const msg = '🐍 Залетай в Neon Snake 13.1 по моей ссылке и забирай +20 💎 на старт! Рекорд: ' + record + ' — ' + url;
+      rewardReferral(); window.open('https://t.me' + encodeURIComponent(url) + '&text=' + encodeURIComponent(msg), '_blank');
+    };
+    function unlock(id) {
+      if (unlocked.includes(id)) return;
+      unlocked.push(id); localStorage.setItem('snakeAch', JSON.stringify(unlocked)); updateNickUI();
+      const a = ACHS.find(x => x.id === id); showToast('🏆 ' + a.t, a.d); beep(900, 0.25, 'triangle'); haptic('success');
+    }
+    document.getElementById('achOpenBtn').onclick = () => {
+      document.getElementById('achList').innerHTML = ACHS.map(a => `<div class="ach-item ${unlocked.includes(a.id)?'unlocked':''}"><b>${unlocked.includes(a.id)?'🏆':'🔒'} ${a.t}</b><br>${a.d}</div>`).join('');
+      document.getElementById('achOverlay').style.display = 'flex';
+    };
+    document.getElementById('achCloseBtn').onclick = () => document.getElementById('achOverlay').style.display = 'none';
+    document.querySelectorAll('#menuTabs .tab-btn').forEach(btn => btn.onclick = () => {
+      document.querySelectorAll('#menuTabs .tab-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+      btn.classList.add('active');
+      const id = btn.dataset.tab;
+      document.getElementById(id).style.display = id === 'tabShop' ? 'grid' : 'flex';
+      beep(500, 0.06); haptic('light');
+    });
+    document.querySelectorAll('#tabMode .chip').forEach(b => b.onclick = () => { document.querySelectorAll('#tabMode .chip').forEach(x => x.classList.remove('active')); b.classList.add('active'); mode = b.dataset.mode; haptic('light'); });
+    document.getElementById('tgShareBtn').onclick = () => {
+      const msg = '🐍 NEON SNAKE 13.1\n👤 ' + nick + ': ' + score + ' очков\n🔥 Рекорд Ярости: ' + furyRec + '\nИграть: ' + getRefUrl();
+      window.open('https://t.me' + encodeURIComponent(getRefUrl()) + '&text=' + encodeURIComponent(msg), '_blank');
+    };
+    function spawnParticles(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2, spd = Math.random() * 4 + 1.5;
+        particles.push({ x: x * grid + 9, y: y * grid + 9, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color });
+      }
+    }
+    function spawnFloater(x, y, text, color) { floaters.push({ x: x * grid + 9, y: y * grid + 5, text, color, life: 1 }); }
+    function flashWrap(cls) {
+      const w = document.getElementById('wrap'); w.classList.remove('shake', 'pulse'); void w.offsetWidth; w.classList.add(cls);
+      setTimeout(() => w.classList.remove(cls), 350);
+    }
+    function updateComboUI() {
+      const pct = Math.max(0, Math.min(100, (comboTime / maxComboTime) * 100));
+      document.getElementById('comboFill').style.width = pct + '%';
+      const tag = document.getElementById('comboTag');
+      if (combo >= 5) { tag.innerText = '🔥 ЯРОСТЬ x5'; tag.style.color = '#ff5500'; document.getElementById('wrap').classList.add('fury'); }
+      else { tag.innerText = 'КОМБО x' + combo; tag.style.color = '#fdcb6e'; document.getElementById('wrap').classList.remove('fury'); }
+    }
+    function setShield(v) { hasShield = v; document.getElementById('shieldBadge').style.display = v ? 'inline' : 'none'; document.getElementById('wrap').classList.toggle('shielded', v); }
+    function start() {
+      snake = [{x: 12, y: 12}, {x: 11, y: 12}, {x: 10, y: 12}];
+      dx = 1; dy = 0; dirQueue = []; score = 0; furyScore = 0; eatenRun = 0; shieldsRun = 0; furyCountRun = 0; combo = 1; comboTime = 0;
+      gold = null; gemItem = null; shieldItem = null; bombs = []; particles = []; floaters = []; setShield(false);
+      paused = false; running = true; timeLeft = 60; speed = mode === 'hardcore' ? 75 : 100;
+      document.getElementById('score').innerText = 0; document.getElementById('tgShareBtn').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none'; document.getElementById('pauseOverlay').style.display = 'none';
+      updateComboUI(); clearInterval(blitzInt); const tb = document.getElementById('timerBadge');
+      if (mode === 'blitz') {
+        tb.style.display = 'inline'; tb.innerText = '⏱ 60с';
+        blitzInt = setInterval(() => { if (!paused && running) { timeLeft--; tb.innerText = '⏱ ' + timeLeft + 'с'; if (timeLeft <= 0) over(); } }, 1000);
+      } else tb.style.display = 'none';
+      spawn(); draw(); clearInterval(loop); loop = setInterval(update, speed);
+    }
+    function toMenu() {
+      running = false; paused = false; clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI();
+      document.getElementById('timerBadge').style.display = 'none'; document.getElementById('tgShareBtn').style.display = 'none';
+      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 13.1';
+      updateNickUI(); document.getElementById('overlay').style.display = 'flex';
+    }
+    function togglePause() { if (running) { paused = !paused; document.getElementById('pauseOverlay').style.display = paused ? 'flex' : 'none'; } }
+    function isOccupied(x, y) { return snake.some(p => p.x === x && p.y === y) + bombs.some(b => b.x === x && b.y === y) > 0; }
+    function spawn() {
+      let fx = Math.floor(Math.random() * tiles), fy = Math.floor(Math.random() * tiles);
+      if (isOccupied(fx, fy)) return spawn();
+      const rndIcon = FOOD_POOL[Math.floor(Math.random() * FOOD_POOL.length)];
+      food = {x: fx, y: fy, icon: rndIcon};
+      if (!gemItem && Math.random() < 0.24) { gemItem = {x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles)}; gemTimer = 65; }
+      if (!gold && Math.random() < 0.22) { gold = {x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles)}; gTimer = 55; }
+      if (!shieldItem && !hasShield && Math.random() < 0.20) { shieldItem = {x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles)}; sTimer = 60; }
+      const maxBombs = mode === 'hardcore' ? 6 : 3;
+      if (bombs.length < maxBombs && Math.random() < 0.45) {
+        let bx = Math.floor(Math.random() * tiles), by = Math.floor(Math.random() * tiles);
+        const head = snake.slice(0, 1).pop();
+        if (!isOccupied(bx, by) && (bx !== food.x + 0 || by !== food.y + 0) && Math.abs(bx - head.x) + Math.abs(by - head.y) > 4) bombs.push({x: bx, y: by, life: 95});
+      }
+    }
+    function addPoints(pts) {
+      score += pts; addQuestProgress('score', score, true);
+      if (combo >= 5) {
+        furyScore += pts;
+        if (furyScore >= 500) unlock('fury500');
+        if (furyScore > furyRec) {
+          furyRec = furyScore; furyExp = Date.now() + FIVE_HOURS;
+          localStorage.setItem('snakeFuryRec', furyRec); localStorage.setItem('snakeFuryExp', furyExp); updateFuryRecUI();
+        }
+      }
+    }
+    function update() {
+      if (paused) return;
+      if (comboTime > 0) { comboTime--; if (comboTime <= 0) combo = 1; updateComboUI(); }
+      if (dirQueue.length > 0) { const next = dirQueue.shift(); dx = next.x; dy = next.y; }
+      const head = snake.slice(0, 1).pop();
+      let h = {x: head.x + dx, y: head.y + dy};
+      const out = (h.x < 0) + (h.x >= tiles) + (h.y < 0) + (h.y >= tiles);
+      const wrapMode = (mode === 'portal') + (mode === 'blitz') > 0;
+      if (wrapMode) { h.x = (h.x + tiles) % tiles; h.y = (h.y + tiles) % tiles; }
+      else if (out > 0) {
+        if (hasShield) { setShield(false); flashWrap('shake'); spawnParticles(head.x, head.y, '#00ffaa', 25); beep(200, 0.25, 'sawtooth'); haptic('heavy'); h.x = (h.x + tiles) % tiles; h.y = (h.y + tiles) % tiles; }
+        else return over();
+      }
+      if (snake.some(p => p.x === h.x && p.y === h.y)) {
+        if (hasShield) { setShield(false); flashWrap('shake'); spawnParticles(h.x, h.y, '#00ffaa', 25); beep(200, 0.25, 'sawtooth'); haptic('heavy'); }
+        else if (mode === 'blitz') { score = Math.max(0, score - 30); document.getElementById('score').innerText = score; flashWrap('shake'); spawnFloater(h.x, h.y, '-30', '#ff007f'); haptic('error'); }
+        else return over();
+      }
+      const bombIdx = bombs.findIndex(b => b.x === h.x && b.y === h.y);
+      if (bombIdx !== -1) {
+        bombs.splice(bombIdx, 1); spawnParticles(h.x, h.y, '#ff5500', 30);
+        if (hasShield) { setShield(false); unlock('sapper'); flashWrap('shake'); spawnFloater(h.x, h.y, 'СПАСЁН!', '#00ffaa'); beep(180, 0.3, 'sawtooth'); haptic('heavy'); }
+        else return over();
+      }
+      snake.unshift(h);
+      if (gemItem && --gemTimer <= 0) gemItem = null;
+      if (gold && --gTimer <= 0) gold = null;
+      if (shieldItem && --sTimer <= 0) shieldItem = null;
+      bombs.forEach(b => b.life--); bombs = bombs.filter(b => b.life > 0);
+      let ate = false;
+      if (h.x === food.x && h.y === food.y) {
+        const wasFury = combo >= 5;
+        if (comboTime > 0 && combo < 5) combo++;
+        comboTime = maxComboTime; updateComboUI();
+        if (combo >= 5 && !wasFury) { unlock('fury'); furyCountRun++; addQuestProgress('fury', 1); if (furyCountRun >= 3) unlock('fury3'); }
+        const pts = (mode === 'hardcore' ? 20 : 10) * combo;
+        addPoints(pts); eatenRun++; addQuestProgress('eat', 1); unlock('first');
+        if (eatenRun >= 30) unlock('eat30'); if (eatenRun >= 50) unlock('eat50');
+        beep(500 + combo * 80, 0.1, 'triangle'); haptic('medium');
+        spawnParticles(food.x, food.y, '#ff007f', 16); spawnFloater(food.x, food.y, '+' + pts, '#00f3ff'); flashWrap('pulse');
+        spawn(); ate = true;
+      }
+      if (gemItem && h.x === gemItem.x && h.y === gemItem.y) {
+        const gGain = combo >= 5 ? 2 : 1; addGems(gGain); unlock('gem1'); beep(950, 0.2, 'sine'); haptic('success');
+        spawnParticles(gemItem.x, gemItem.y, '#00f3ff', 22); spawnFloater(gemItem.x, gemItem.y, '+' + gGain + ' 💎', '#00f3ff'); gemItem = null;
+      }
+      if (gold && h.x === gold.x && h.y === gold.y) { const pts = 50 * combo; addPoints(pts); beep(880, 0.2); haptic('success'); spawnParticles(gold.x, gold.y, '#ffd700', 25); spawnFloater(gold.x, gold.y, '+' + pts, '#ffd700'); flashWrap('pulse'); gold = null; ate = true; }
+      if (shieldItem && h.x === shieldItem.x && h.y === shieldItem.y) { setShield(true); shieldsRun++; if (shieldsRun >= 3) unlock('tank'); beep(750, 0.2); haptic('medium'); spawnParticles(shieldItem.x, shieldItem.y, '#00ffaa', 20); spawnFloater(shieldItem.x, shieldItem.y, '🛡️ ЩИТ!', '#00ffaa'); shieldItem = null; }
+      if (ate) {
+        document.getElementById('score').innerText = score;
+        if (mode === 'hardcore' && score >= 300) unlock('hard300');
+        if (mode === 'blitz' && score >= 400) unlock('blitz400');
+        if (score >= 800) unlock('s800');
+        if (score > record) { record = score; document.getElementById('record').innerText = record; localStorage.setItem('snakeRec', record); }
+      } else snake.pop();
+      draw();
+    }
+    function draw() {
+      hue = (hue + 8) % 360; const activeSkin = skin === 'rgb' ? `hsl(${hue},100%,55%)` : skin;
+      ctx.fillStyle = '#0c0c16'; ctx.fillRect(0, 0, 432, 432);
+      ctx.strokeStyle = 'rgba(0,243,255,0.04)';
+      for (let i = 0; i < tiles; i++) {
+        ctx.beginPath(); ctx.moveTo(i * grid, 0); ctx.lineTo(i * grid, 432); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * grid); ctx.lineTo(432, i * grid); ctx.stroke();
+      }
+      ctx.font = '15px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(food.icon, food.x*grid+9, food.y*grid+10);
+      if (gemItem) ctx.fillText('💎', gemItem.x*grid+9, gemItem.y*grid+10);
+      if (gold) { ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(gold.x*grid+9, gold.y*grid+9, 8, 0, 7); ctx.fill(); }
+      if (shieldItem) { ctx.fillStyle = '#00ffaa'; ctx.beginPath(); ctx.arc(shieldItem.x*grid+9, shieldItem.y*grid+9, 8, 0, 7); ctx.fill(); }
+      bombs.forEach(b => ctx.fillText('💣', b.x*grid+9, b.y*grid+10));
+      snake.forEach((p, i) => {
+        const col = combo >= 5 ? '#ff5500' : activeSkin;
+        ctx.shadowBlur = i === 0 ? 16 : 8; ctx.shadowColor = hasShield ? '#00ffaa' : col;
+        ctx.fillStyle = i === 0 ? '#fff' : col;
+        ctx.beginPath(); ctx.roundRect(p.x*grid+1.5, p.y*grid+1.5, grid-3, grid-3, i === 0 ? 6 : 4); ctx.fill();
+        if (i === 0) {
+          ctx.shadowBlur = 0; ctx.fillStyle = '#090910';
+          ctx.fillRect(p.x*grid + 5 + dx*2, p.y*grid + 5 + dy*2, 3, 3);
+          ctx.fillRect(p.x*grid + 10 + dx*2, p.y*grid + 10 + dy*2, 3, 3);
+        }
+      });
+      ctx.shadowBlur = 0;
+      particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.06; if (p.life > 0) { ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 4, 4); } });
+      particles = particles.filter(p => p.life > 0);
+      floaters.forEach(f => { f.y -= 1.2; f.life -= 0.04; if (f.life > 0) { ctx.globalAlpha = f.life; ctx.fillStyle = f.color; ctx.font = 'bold 14px Segoe UI'; ctx.fillText(f.text, f.x, f.y); } });
+      floaters = floaters.filter(f => f.life > 0); ctx.globalAlpha = 1;
+    }
+    function over() {
+      running = false; clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI(); beep(140, 0.35, 'sawtooth'); haptic('error'); flashWrap('shake');
+      snake.forEach(p => spawnParticles(p.x, p.y, '#ff007f', 6)); snake = [];
+      let boomFrames = 0;
+      const boomAnim = setInterval(() => { draw(); if (++boomFrames > 14) { clearInterval(boomAnim); document.getElementById('title').innerText = 'GAME OVER'; document.getElementById('sub').innerText = nick + ', счёт: ' + score + ' | Ярость: ' + furyScore + ' 🔥'; document.getElementById('tgShareBtn').style.display = 'inline-block'; document.getElementById('overlay').style.display = 'flex'; } }, 35);
+    }
+    function setDir(x, y) {
+      if (paused) return;
+      let last = {x: dx, y: dy};
+      if (dirQueue.length > 0) last = dirQueue.slice(-1).pop();
+      if (dirQueue.length < 2) {
+        if (x !== 0 && last.x === 0) { dirQueue.push({x, y}); haptic('light'); }
+        if (y !== 0 && last.y === 0) { dirQueue.push({x, y}); haptic('light'); }
+      }
+    }
+    document.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); togglePause(); }
+      if (['arrowup','w','ц'].includes(k)) setDir(0, -1); if (['arrowdown','s','ы'].includes(k)) setDir(0, 1);
+      if (['arrowleft','a','ф'].includes(k)) setDir(-1, 0); if (['arrowright','d','в'].includes(k)) setDir(1, 0);
+    });
+    document.getElementById('upBtn').onpointerdown = e => { e.preventDefault(); setDir(0, -1); };
+    document.getElementById('downBtn').onpointerdown = e => { e.preventDefault(); setDir(0, 1); };
+    document.getElementById('leftBtn').onpointerdown = e => { e.preventDefault(); setDir(-1, 0); };
+    document.getElementById('rightBtn').onpointerdown = e => { e.preventDefault(); setDir(1, 0); };
+    let tx = 0, ty = 0; const wrap = document.getElementById('wrap');
+    wrap.addEventListener('touchstart', e => { const t = e.touches.item(0); if (t) { tx = t.clientX; ty = t.clientY; } }, {passive: true});
+    wrap.addEventListener('touchmove', e => {
+      if (!running || paused) return;
+      const t = e.touches.item(0); if (!t) return;
+      const dx0 = t.clientX - tx, dy0 = t.clientY - ty;
+      if (Math.max(Math.abs(dx0), Math.abs(dy0)) > 22) {
+        Math.abs(dx0) > Math.abs(dy0) ? setDir(dx0 > 0 ? 1 : -1, 0) : setDir(0, dy0 > 0 ? 1 : -1);
+        tx = t.clientX; ty = t.clientY;
+      }
+    }, {passive: true});
+    document.getElementById('startBtn').onclick = start; document.getElementById('pauseTop').onclick = togglePause;
+    document.getElementById('resumeBtn').onclick = togglePause; document.getElementById('restartBtn').onclick = start; document.getElementById('menuBtn').onclick = toMenu;
+    const urlParams = new URLSearchParams(window.location.search);
+    const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ? tg.initDataUnsafe.start_param : urlParams.get('ref');
+    if (startParam && startParam !== myRefCode && !localStorage.getItem('snakeRefClaimed')) {
+      localStorage.setItem('snakeRefClaimed', '1'); addGems(20);
+      setTimeout(() => showToast('🎁 Бонус по приглашению!', 'Тебе начислено +20 💎 на старт'), 800);
+    }
+    updateRefUI(); updateNickUI(); draw();
+  </script>
 </body>
 </html>
