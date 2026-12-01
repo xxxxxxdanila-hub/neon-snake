@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Neon Snake 3.0</title>
+<style>
+body{background:#090910;color:#fff;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;user-select:none;touch-action:none;overflow:hidden}
+.top-bar{display:flex;justify-content:space-between;align-items:center;width:92vw;max-width:400px;margin-bottom:6px;font-size:13px;color:#a0a0c0}
+.nick-badge{background:#161626;border:1px solid #6c5ce7;color:#a29bfe;padding:3px 10px;border-radius:12px;cursor:pointer;font-weight:bold}
+.header{display:flex;justify-content:space-between;align-items:center;width:92vw;max-width:400px;margin-bottom:10px;font-weight:bold;font-size:15px}
+.score-box{color:#00f3ff;text-shadow:0 0 10px #00f3ff}.record-box{color:#ff007f;text-shadow:0 0 10px #ff007f}
+.pause-btn{background:#161626;color:#00f3ff;border:1px solid #00f3ff;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer}
+.wrap{position:relative;border:3px solid #00f3ff;border-radius:12px;box-shadow:0 0 25px rgba(0,243,255,.4);background:#0f0f1a;width:92vw;max-width:400px;aspect-ratio:1/1}
+canvas{display:block;border-radius:9px;width:100%;height:100%}
+.overlay{position:absolute;inset:0;background:rgba(9,9,16,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;text-align:center;padding:15px;z-index:5}
+.overlay h1{margin:0 0 6px;color:#00f3ff;text-shadow:0 0 15px #00f3ff;font-size:24px}
+.row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;justify-content:center}
+.chip{background:#181828;color:#a0a0c0;border:1px solid #333355;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:12px}
+.chip.active{background:rgba(0,243,255,.2);color:#00f3ff;border-color:#00f3ff}
+.btn{padding:10px 24px;font-size:14px;font-weight:bold;color:#090910;background:#00f3ff;border:none;border-radius:8px;cursor:pointer;box-shadow:0 0 15px #00f3ff;margin:4px;min-width:165px}
+.btn-pink{background:transparent;color:#ff007f;border:2px solid #ff007f;box-shadow:none}
+.btn-gold{background:transparent;color:#fdcb6e;border:2px solid #fdcb6e;box-shadow:none}
+.inp{background:#161626;border:2px solid #00f3ff;color:#fff;padding:10px;border-radius:8px;font-size:15px;text-align:center;margin:10px 0;width:75%;outline:none}
+.ach-list{width:90%;max-height:220px;overflow-y:auto;text-align:left;margin:8px 0;font-size:12px}
+.ach-item{background:#161626;padding:8px 10px;border-radius:8px;margin-bottom:6px;border-left:3px solid #333;opacity:.5}
+.ach-item.unlocked{border-left-color:#fdcb6e;opacity:1}
+.toast{position:fixed;top:-80px;left:50%;transform:translateX(-50%);background:#161626;border:2px solid #fdcb6e;color:#fff;padding:10px 18px;border-radius:12px;box-shadow:0 0 20px rgba(253,203,110,.6);z-index:99;transition:top .4s;font-size:13px;text-align:center}
+.toast.show{top:18px}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:8px;margin-top:12px}
+.d-btn{background:#161626;border:2px solid #00f3ff;color:#00f3ff;border-radius:12px;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+@media(min-width:768px){.dpad{display:none}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">🏆 <b id="toastTitle">Ачивка!</b><br><span id="toastDesc">Описание</span></div>
+<div class="top-bar"><span class="nick-badge" id="nickBadge">👤 Игрок</span><span id="achCount">🏆 0/5</span></div>
+<div class="header"><div class="score-box">СЧЁТ: <span id="score">0</span></div><button class="pause-btn" id="pauseTop">⏸ ПАУЗА</button><div class="record-box">РЕКОРД: <span id="record">0</span></div></div>
+<div class="wrap" id="wrap"><canvas id="game" width="400" height="400"></canvas>
+<div class="overlay" id="regOverlay" style="display:none"><h1>РЕГИСТРАЦИЯ</h1><p style="color:#a0a0c0;font-size:13px;margin:0">Введи свой никнейм для профиля</p><input class="inp" id="nickInput" maxlength="15" placeholder="Твой ник..."><button class="btn" id="saveNickBtn">ВОЙТИ В ИГРУ</button></div>
+<div class="overlay" id="overlay"><h1 id="title">NEON SNAKE 3.0</h1><p id="sub" style="color:#a0a0c0;margin:0;font-size:12px">Выбери режим и скин</p><div class="row" id="modes"><button class="chip active" data-mode="classic">🧱 Классика</button><button class="chip" data-mode="portal">🌀 Без стен</button><button class="chip" data-mode="hardcore">🔥 Хардкор</button></div><div class="row" id="skins"><button class="chip active" data-skin="#00f3ff">💎 Неон</button><button class="chip" data-skin="#00ff66">🧪 Токсик</button><button class="chip" data-skin="#ffd700">👑 Голд</button></div><button class="btn" id="startBtn">ИГРАТЬ</button><button class="btn btn-gold" id="achOpenBtn">🏆 МОИ АЧИВКИ</button></div>
+<div class="overlay" id="achOverlay" style="display:none"><h1 style="color:#fdcb6e;text-shadow:0 0 15px #fdcb6e">ТРОФЕИ</h1><div class="ach-list" id="achList"></div><button class="btn" id="achCloseBtn">НАЗАД</button></div>
+<div class="overlay" id="pauseOverlay" style="display:none"><h1 style="color:#fdcb6e">ПАУЗА</h1><button class="btn" id="resumeBtn" style="background:#fdcb6e">▶ ПРОДОЛЖИТЬ</button><button class="btn btn-pink" id="restartBtn">🔄 ЗАНОВО</button><button class="btn" style="background:transparent;color:#a0a0c0;border:2px solid #444" id="menuBtn">🏠 В МЕНЮ</button></div></div>
+<div class="dpad"><div></div><div class="d-btn" id="upBtn">▲</div><div></div><div class="d-btn" id="leftBtn">◀</div><div class="d-btn" id="downBtn">▼</div><div class="d-btn" id="rightBtn">▶</div></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),grid=20,tiles=20;
+let snake=[],dx=1,dy=0,ndx=1,ndy=0,food={x:10,y:10},gold=null,gTimer=0,sparks=[];
+let score=0,record=Number(localStorage.getItem('snakeRec')),loop=null,speed=110,mode='classic',skin='#00f3ff',paused=false,running=false;
+let nick=localStorage.getItem('snakeNick')?localStorage.getItem('snakeNick'):'';
+let unlocked=JSON.parse(localStorage.getItem('snakeAch')?localStorage.getItem('snakeAch'):'[]');
+const ACHS=[{id:'first',t:'Первая кровь',d:'Съешь первое яблоко'},{id:'gold',t:'Золотая лихорадка',d:'Поймай золотой шар'},{id:'s100',t:'Сотка на счету',d:'Набери 100 очков за игру'},{id:'hard',t:'Бесстрашный',d:'Набери 60 очков в Хардкоре'},{id:'portal',t:'Мастер порталов',d:'Пройди сквозь стену'}];
+document.getElementById('record').innerText=record;
+const tgBtn=document.createElement('button');tgBtn.className='btn';tgBtn.style.cssText='background:#24A1DE;color:#fff;box-shadow:0 0 15px #24A1DE;display:none';tgBtn.innerText='🚀 ФЛЕКСНУТЬ В ТГ';document.getElementById('overlay').appendChild(tgBtn);
+tgBtn.onclick=()=>{const url=location.href.startsWith('http')?location.href:'';const msg=`🐍 NEON SNAKE 3.0\n👤 Игрок: ${nick}\n🔥 Счёт: ${score} (Рекорд: ${record})\n🏆 Ачивки: ${unlocked.length}/${ACHS.length}\n\nПопробуй побить мой рекорд!`;window.open(`https://t.me{encodeURIComponent(url)}&text=${encodeURIComponent(msg)}`,'_blank');};
+function updateNickUI(){if(!nick)document.getElementById('regOverlay').style.display='flex';else{document.getElementById('regOverlay').style.display='none';document.getElementById('nickBadge').innerText='👤 '+nick;}document.getElementById('achCount').innerText=`🏆 ${unlocked.length}/${ACHS.length}`;}
+document.getElementById('saveNickBtn').onclick=()=>{const v=document.getElementById('nickInput').value.trim();if(v){nick=v;localStorage.setItem('snakeNick',nick);updateNickUI();beep(700,.15);}};
+document.getElementById('nickBadge').onclick=()=>{document.getElementById('nickInput').value=nick;document.getElementById('regOverlay').style.display='flex';};
+function unlock(id){if(unlocked.includes(id))return;unlocked.push(id);localStorage.setItem('snakeAch',JSON.stringify(unlocked));updateNickUI();const a=ACHS.find(x=>x.id===id);document.getElementById('toastTitle').innerText=a.t;document.getElementById('toastDesc').innerText=a.d;const t=document.getElementById('toast');t.classList.add('show');beep(900,.25,'triangle');setTimeout(()=>t.classList.remove('show'),3000);}
+document.getElementById('achOpenBtn').onclick=()=>{document.getElementById('achList').innerHTML=ACHS.map(a=>`<div class="ach-item ${unlocked.includes(a.id)?'unlocked':''}"><b>${unlocked.includes(a.id)?'🏆':'🔒'} ${a.t}</b><br>${a.d}</div>`).join('');document.getElementById('achOverlay').style.display='flex';};
+document.getElementById('achCloseBtn').onclick=()=>document.getElementById('achOverlay').style.display='none';
+document.querySelectorAll('#modes .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#modes .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;});
+document.querySelectorAll('#skins .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#skins .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');skin=b.dataset.skin;draw();});
+let audio=null;function beep(f,d,t='sine'){try{const AC=window.AudioContext?window.AudioContext:window.webkitAudioContext;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(e){}}
+function start(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dx=ndx=1;dy=ndy=0;score=0;gold=null;sparks=[];paused=false;running=true;speed=mode==='hardcore'?75:110;document.getElementById('score').innerText=0;tgBtn.style.display='none';document.getElementById('overlay').style.display='none';document.getElementById('pauseOverlay').style.display='none';document.getElementById('pauseTop').innerText='⏸ ПАУЗА';spawn();draw();clearInterval(loop);loop=setInterval(update,speed);}
+function toMenu(){running=false;paused=false;clearInterval(loop);tgBtn.style.display='none';document.getElementById('pauseOverlay').style.display='none';document.getElementById('title').innerText='NEON SNAKE 3.0';document.getElementById('title').style.color='#00f3ff';document.getElementById('sub').innerText='Выбери режим и скин';document.getElementById('startBtn').innerText='ИГРАТЬ';document.getElementById('overlay').style.display='flex';}
+function togglePause(){if(!running)return;paused=!paused;document.getElementById('pauseOverlay').style.display=paused?'flex':'none';document.getElementById('pauseTop').innerText=paused?'▶ ИГРАТЬ':'⏸ ПАУЗА';beep(paused?300:450,.1);}
+function spawn(){food={x:Math.floor(Math.random()*tiles),y:Math.floor(Math.random()*tiles)};if(snake.some(p=>p.x===food.x&&p.y===food.y))return spawn();if(!gold&&Math.random()<.28){gold={x:Math.floor(Math.random()*tiles),y:Math.floor(Math.random()*tiles)};gTimer=45;}}
+function addSparks(x,y,c){for(let i=0;i<12;i++)sparks.push({x:x*grid+10,y:y*grid+10,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:1,c});}
+function update(){if(paused)return;dx=ndx;dy=ndy;const head=snake.at(0);let h={x:head.x+dx,y:head.y+dy};const isOut=(h.x<0)+(h.x>=tiles)+(h.y<0)+(h.y>=tiles);if(mode==='portal'){if(isOut>0)unlock('portal');h.x=(h.x+tiles)%tiles;h.y=(h.y+tiles)%tiles;}else if(isOut>0)return over();if(snake.some(p=>p.x===h.x&&p.y===h.y))return over();snake.unshift(h);if(gold&&--gTimer<=0)gold=null;let ate=false;if(h.x===food.x&&h.y===food.y){score+=mode==='hardcore'?20:10;beep(600,.1,'triangle');addSparks(food.x,food.y,'#ff007f');unlock('first');spawn();ate=true;if(score%50===0&&speed>50){speed-=6;clearInterval(loop);loop=setInterval(update,speed);}}if(gold&&h.x===gold.x&&h.y===gold.y){score+=mode==='hardcore'?100:50;beep(880,.2);addSparks(gold.x,gold.y,'#ffd700');unlock('gold');gold=null;ate=true;}if(ate){document.getElementById('score').innerText=score;if(score>=100)unlock('s100');if(mode==='hardcore'&&score>=60)unlock('hard');if(score>record){record=score;document.getElementById('record').innerText=record;localStorage.setItem('snakeRec',record);}}else snake.pop();draw();}
+function draw(){ctx.fillStyle='#0f0f1a';ctx.fillRect(0,0,400,400);ctx.strokeStyle='rgba(0,243,255,.05)';for(let i=0;i<tiles;i++){ctx.beginPath();ctx.moveTo(i*grid,0);ctx.lineTo(i*grid,400);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*grid);ctx.lineTo(400,i*grid);ctx.stroke();}ctx.shadowBlur=15;ctx.shadowColor='#ff007f';ctx.fillStyle='#ff007f';ctx.beginPath();ctx.arc(food.x*grid+10,food.y*grid+10,8,0,7);ctx.fill();if(gold){ctx.shadowColor='#ffd700';ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(gold.x*grid+10,gold.y*grid+10,9,0,7);ctx.fill();}snake.forEach((p,i)=>{ctx.shadowBlur=i===0?20:8;ctx.shadowColor=skin;ctx.fillStyle=i===0?'#fff':skin;ctx.fillRect(p.x*grid+1,p.y*grid+1,grid-2,grid-2);});sparks.forEach((s,i)=>{s.x+=s.vx;s.y+=s.vy;s.life-=.08;if(s.life<=0)sparks.splice(i,1);else{ctx.globalAlpha=s.life;ctx.fillStyle=s.c;ctx.fillRect(s.x,s.y,4,4);ctx.globalAlpha=1;}});ctx.shadowBlur=0;}
+function over(){running=false;clearInterval(loop);beep(150,.35,'sawtooth');document.getElementById('title').innerText='GAME OVER';document.getElementById('title').style.color='#ff007f';document.getElementById('sub').innerText=`${nick}, твой счёт: ${score}`;document.getElementById('startBtn').innerText='ЕЩЁ РАЗ';tgBtn.style.display='inline-block';document.getElementById('overlay').style.display='flex';}
+function setDir(x,y){if(!paused){if(x!==0&&dx===0){ndx=x;ndy=y;}if(y!==0&&dy===0){ndx=x;ndy=y;}}}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','p','з'].includes(k)&&document.activeElement.tagName!=='INPUT'){e.preventDefault();return togglePause();}if(['arrowup','w','ц'].includes(k))setDir(0,-1);else if(['arrowdown','s','ы'].includes(k))setDir(0,1);else if(['arrowleft','a','ф'].includes(k))setDir(-1,0);else if(['arrowright','d','в'].includes(k))setDir(1,0);});
+document.getElementById('upBtn').onpointerdown=e=>{e.preventDefault();setDir(0,-1);};document.getElementById('downBtn').onpointerdown=e=>{e.preventDefault();setDir(0,1);};document.getElementById('leftBtn').onpointerdown=e=>{e.preventDefault();setDir(-1,0);};document.getElementById('rightBtn').onpointerdown=e=>{e.preventDefault();setDir(1,0);};
+let tx=0,ty=0;const wrap=document.getElementById('wrap');wrap.ontouchstart=e=>{tx=e.touches.item(0).clientX;ty=e.touches.item(0).clientY;};wrap.ontouchend=e=>{const t=e.changedTouches.item(0),dx0=t.clientX-tx,dy0=t.clientY-ty;if(Math.max(Math.abs(dx0),Math.abs(dy0))>20)Math.abs(dx0)>Math.abs(dy0)?setDir(dx0>0?1:-1,0):setDir(0,dy0>0?1:-1);};
+document.getElementById('startBtn').onclick=start;document.getElementById('pauseTop').onclick=togglePause;document.getElementById('resumeBtn').onclick=togglePause;document.getElementById('restartBtn').onclick=start;document.getElementById('menuBtn').onclick=toMenu;updateNickUI();draw();
+</script>
+</body>
+</html>
