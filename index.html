@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Snake 15.1</title>
+  <title>Neon Snake 15.2</title>
   <script src="https://telegram.org"></script>
   <style>
     body { background: radial-gradient(circle at 50% 20%, #15152b 0%, #07070d 85%); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; user-select: none; touch-action: none; overflow: hidden; }
@@ -20,7 +20,7 @@
     .combo-track { flex: 1; height: 9px; background: #121220; border-radius: 8px; overflow: hidden; border: 1px solid #2a2a44; }
     .combo-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f3ff, #ff007f, #ffd700); transition: width 0.1s linear; }
     .combo-tag { font-size: 12px; font-weight: 900; color: #fdcb6e; min-width: 82px; text-align: right; }
-    .wrap { position: relative; border: 3px solid #00f3ff; border-radius: 16px; box-shadow: 0 0 30px rgba(0,243,255,0.35), inset 0 0 20px rgba(0,0,0,0.8); background: #0c0c16; width: 92vw; max-width: 410px; aspect-ratio: 1/1; transition: border-color 0.2s, box-shadow 0.2s; }
+    .wrap { position: relative; border: 3px solid #00f3ff; border-radius: 16px; box-shadow: 0 0 30px rgba(0,243,255,0.35), inset 0 0 20px rgba(0,0,0,0.8); background: #0c0c16; width: 92vw; max-width: 410px; aspect-ratio: 1/1; transition: border-color 0.2s, box-shadow 0.2s, width 0.15s; }
     .wrap.shielded { border-color: #00ffaa; box-shadow: 0 0 35px rgba(0,255,170,0.75); }
     .wrap.fury { border-color: #ff5500; box-shadow: 0 0 40px rgba(255,85,0,0.9); }
     .wrap.shake { animation: shakeAnim 0.35s; border-color: #ff007f; box-shadow: 0 0 35px #ff007f; }
@@ -56,11 +56,11 @@
     .ach-item.unlocked { border-left-color: #fdcb6e; opacity: 1; }
     .toast { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); background: #161626; border: 2px solid #fdcb6e; color: #fff; padding: 10px 18px; border-radius: 12px; box-shadow: 0 0 25px rgba(253,203,110,0.6); z-index: 99; transition: top 0.4s; font-size: 13px; text-align: center; }
     .toast.show { top: 18px; }
-    .split-pad { display: none; justify-content: space-between; align-items: stretch; width: 94vw; max-width: 420px; margin-top: 12px; gap: 14px; }
-    .pad-group { display: flex; gap: 8px; flex: 1; }
-    .d-btn { flex: 1; height: 74px; background: linear-gradient(180deg, rgba(28,28,50,0.95), rgba(16,16,30,0.95)); border: 2px solid rgba(0,243,255,0.65); color: #00f3ff; border-radius: 18px; font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5), inset 0 0 12px rgba(0,243,255,0.12); transition: transform 0.05s, background 0.05s; }
-    .d-btn.pressed, .d-btn:active { background: #00f3ff; color: #090910; transform: scale(0.94); box-shadow: 0 0 20px rgba(0,243,255,0.8); }
-    @media (min-width: 768px) { .split-pad { display: none !important; } }
+    .wrap.btn-mode { width: 82vw; max-width: 340px; }
+    .dpad { display: none; grid-template-columns: repeat(3, 98px); grid-template-rows: repeat(2, 68px); gap: 10px; margin-top: 10px; }
+    .d-btn { background: linear-gradient(180deg, rgba(28,28,50,0.95), rgba(16,16,30,0.95)); border: 2px solid rgba(0,243,255,0.65); color: #00f3ff; border-radius: 18px; font-size: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.45), inset 0 0 10px rgba(0,243,255,0.12); transition: transform 0.05s, background 0.05s; }
+    .d-btn.pressed, .d-btn:active { background: #00f3ff; color: #090910; transform: scale(0.93); box-shadow: 0 0 18px rgba(0,243,255,0.85); }
+    @media (min-width: 768px) { .dpad { display: none !important; } .wrap.btn-mode { width: 92vw; max-width: 410px; } }
   </style>
 </head>
 <body>
@@ -104,7 +104,7 @@
       <button class="btn btn-pink" id="resetDataBtn" style="font-size:11px;padding:6px 14px">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
     </div>
     <div class="overlay" id="overlay">
-      <h1 id="title">NEON SNAKE 15.1</h1>
+      <h1 id="title">NEON SNAKE 15.2</h1>
       <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">Выполняй квесты, копи 💎 и бей рекорды</p>
       <div class="tabs" id="menuTabs">
         <button class="tab-btn active" data-tab="tabMode">🎮 Игра</button>
@@ -155,15 +155,9 @@
       <button class="btn" id="menuBtn" style="background:transparent;color:#a0a0c0;border:2px solid #444">🏠 В МЕНЮ</button>
     </div>
   </div>
-  <div class="split-pad" id="dpadBox">
-    <div class="pad-group">
-      <div class="d-btn" id="leftBtn">◀</div>
-      <div class="d-btn" id="rightBtn">▶</div>
-    </div>
-    <div class="pad-group">
-      <div class="d-btn" id="upBtn">▲</div>
-      <div class="d-btn" id="downBtn">▼</div>
-    </div>
+  <div class="dpad" id="dpadBox">
+    <div></div><div class="d-btn" id="upBtn">▲</div><div></div>
+    <div class="d-btn" id="leftBtn">◀</div><div class="d-btn" id="downBtn">▼</div><div class="d-btn" id="rightBtn">▶</div>
   </div>
   <script>
     const canvas = document.getElementById('game');
@@ -480,11 +474,13 @@
     });
     document.querySelectorAll('#tabMode .chip[data-mode]').forEach(b => b.onclick = () => { document.querySelectorAll('#tabMode .chip[data-mode]').forEach(x => x.classList.remove('active')); b.classList.add('active'); mode = b.dataset.mode; SFX.click(); haptic('light'); });
     document.getElementById('tgShareBtn').onclick = () => {
-      const msg = '\u{1F40D} NEON SNAKE 15.1\n\u{1F464} ' + nick + ': ' + score + ' очков\n\u{1F525} Рекорд Ярости: ' + furyRec + '\nИграть в боте: ' + BOT_URL;
+      const msg = '\u{1F40D} NEON SNAKE 15.2\n\u{1F464} ' + nick + ': ' + score + ' очков\n\u{1F525} Рекорд Ярости: ' + furyRec + '\nИграть в боте: ' + BOT_URL;
       window.open('https://t.me' + encodeURIComponent(BOT_URL) + '&text=' + encodeURIComponent(msg), '_blank');
     };
     function showDpad(visible) {
-      document.getElementById('dpadBox').style.display = (visible && ctrlMode === 'buttons') ? 'flex' : 'none';
+      const show = visible && ctrlMode === 'buttons';
+      document.getElementById('dpadBox').style.display = show ? 'grid' : 'none';
+      document.getElementById('wrap').classList.toggle('btn-mode', show);
     }
     function spawnParticles(x, y, color, count = 16) {
       for (let i = 0; i < count; i++) {
@@ -524,7 +520,7 @@
     function toMenu() {
       SFX.click(); running = false; paused = false; clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI();
       showDpad(false); document.getElementById('timerBadge').style.display = 'none'; document.getElementById('tgShareBtn').style.display = 'none';
-      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 15.1';
+      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 15.2';
       updateNickUI(); document.getElementById('overlay').style.display = 'flex';
     }
     function togglePause() {
