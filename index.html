@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Snake 15.0</title>
+  <title>Neon Snake 15.1</title>
   <script src="https://telegram.org"></script>
   <style>
     body { background: radial-gradient(circle at 50% 20%, #15152b 0%, #07070d 85%); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; user-select: none; touch-action: none; overflow: hidden; }
@@ -56,10 +56,11 @@
     .ach-item.unlocked { border-left-color: #fdcb6e; opacity: 1; }
     .toast { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); background: #161626; border: 2px solid #fdcb6e; color: #fff; padding: 10px 18px; border-radius: 12px; box-shadow: 0 0 25px rgba(253,203,110,0.6); z-index: 99; transition: top 0.4s; font-size: 13px; text-align: center; }
     .toast.show { top: 18px; }
-    .dpad { display: none; grid-template-columns: repeat(3, 84px); grid-template-rows: repeat(2, 62px); gap: 10px; margin-top: 12px; }
-    .d-btn { background: linear-gradient(180deg, #1b1b30, #121222); border: 2px solid rgba(0,243,255,0.65); color: #00f3ff; border-radius: 16px; font-size: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .d-btn:active { background: #00f3ff; color: #090910; transform: scale(0.92); }
-    @media (min-width: 768px) { .dpad { display: none !important; } }
+    .split-pad { display: none; justify-content: space-between; align-items: stretch; width: 94vw; max-width: 420px; margin-top: 12px; gap: 14px; }
+    .pad-group { display: flex; gap: 8px; flex: 1; }
+    .d-btn { flex: 1; height: 74px; background: linear-gradient(180deg, rgba(28,28,50,0.95), rgba(16,16,30,0.95)); border: 2px solid rgba(0,243,255,0.65); color: #00f3ff; border-radius: 18px; font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5), inset 0 0 12px rgba(0,243,255,0.12); transition: transform 0.05s, background 0.05s; }
+    .d-btn.pressed, .d-btn:active { background: #00f3ff; color: #090910; transform: scale(0.94); box-shadow: 0 0 20px rgba(0,243,255,0.8); }
+    @media (min-width: 768px) { .split-pad { display: none !important; } }
   </style>
 </head>
 <body>
@@ -94,15 +95,16 @@
         <button class="chip active" id="saveNickBtn" style="padding:0 12px">💾 ОК</button>
       </div>
       <div class="stat-grid" id="profileStatsBox"></div>
-      <div style="display:flex;gap:6px;margin:4px 0">
+      <div style="display:flex;gap:5px;margin:4px 0;flex-wrap:wrap;justify-content:center">
         <button class="chip active" id="toggleSoundBtn">🔊 Звук: ВКЛ</button>
         <button class="chip active" id="toggleVibroBtn">📳 Вибро: ВКЛ</button>
+        <button class="chip active" id="toggleCtrlBtn">👆 Упр: СВАЙПЫ</button>
       </div>
       <button class="btn" id="closeProfileBtn" style="margin-top:4px">ГОТОВО</button>
       <button class="btn btn-pink" id="resetDataBtn" style="font-size:11px;padding:6px 14px">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
     </div>
     <div class="overlay" id="overlay">
-      <h1 id="title">NEON SNAKE 15.0</h1>
+      <h1 id="title">NEON SNAKE 15.1</h1>
       <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">Выполняй квесты, копи 💎 и бей рекорды</p>
       <div class="tabs" id="menuTabs">
         <button class="tab-btn active" data-tab="tabMode">🎮 Игра</button>
@@ -115,6 +117,10 @@
         <button class="chip" data-mode="portal">🌀 Без стен</button>
         <button class="chip" data-mode="hardcore">🔥 Хардкор</button>
         <button class="chip" data-mode="blitz">⚡ Блиц 60с</button>
+        <div style="width:100%;display:flex;justify-content:center;gap:6px;margin-top:3px">
+          <button class="chip active ctrl-choice" data-ctrl="swipe">👆 Свайпы</button>
+          <button class="chip ctrl-choice" data-ctrl="buttons">🕹️ Кнопки</button>
+        </div>
       </div>
       <div class="quest-box tab-panel" id="tabQuests" style="display:none"></div>
       <div class="shop-grid tab-panel" id="tabShop" style="display:none"></div>
@@ -149,9 +155,15 @@
       <button class="btn" id="menuBtn" style="background:transparent;color:#a0a0c0;border:2px solid #444">🏠 В МЕНЮ</button>
     </div>
   </div>
-  <div class="dpad" id="dpadBox">
-    <div></div><div class="d-btn" id="upBtn">▲</div><div></div>
-    <div class="d-btn" id="leftBtn">◀</div><div class="d-btn" id="downBtn">▼</div><div class="d-btn" id="rightBtn">▶</div>
+  <div class="split-pad" id="dpadBox">
+    <div class="pad-group">
+      <div class="d-btn" id="leftBtn">◀</div>
+      <div class="d-btn" id="rightBtn">▶</div>
+    </div>
+    <div class="pad-group">
+      <div class="d-btn" id="upBtn">▲</div>
+      <div class="d-btn" id="downBtn">▼</div>
+    </div>
   </div>
   <script>
     const canvas = document.getElementById('game');
@@ -176,6 +188,7 @@
     let totalEaten = Number(localStorage.getItem('snakeEatenAll')) ? Number(localStorage.getItem('snakeEatenAll')) : 0;
     let soundOn = localStorage.getItem('snakeSound') !== '0';
     let vibroOn = localStorage.getItem('snakeVibro') !== '0';
+    let ctrlMode = localStorage.getItem('snakeCtrl') === 'buttons' ? 'buttons' : 'swipe';
     let nick = localStorage.getItem('snakeNick') ? localStorage.getItem('snakeNick') : '';
     let ownedSkins = JSON.parse(localStorage.getItem('snakeOwnedSkins') ? localStorage.getItem('snakeOwnedSkins') : '["#00f3ff"]');
     const SHOP_SKINS = [
@@ -358,6 +371,16 @@
       showToast('\u{1F389} Куплено!', 'Скин ' + pendingSkin.name + ' надет'); pendingSkin = null;
     };
     document.getElementById('confirmNoBtn').onclick = () => { pendingSkin = null; document.getElementById('confirmOverlay').style.display = 'none'; SFX.click(); };
+    function syncCtrlUI() {
+      const cBtn = document.getElementById('toggleCtrlBtn');
+      if (cBtn) {
+        cBtn.innerText = ctrlMode === 'swipe' ? '\u{1F446} Упр: СВАЙПЫ' : '\u{1F579} Упр: КНОПКИ';
+        cBtn.classList.toggle('active', true);
+      }
+      document.querySelectorAll('.ctrl-choice').forEach(b => {
+        b.classList.toggle('active', b.dataset.ctrl === ctrlMode);
+      });
+    }
     function renderProfile() {
       document.getElementById('profileStatsBox').innerHTML =
         `<div class="stat-cell">\u{1F3AE} Сыграно игр<b>${totalGames}</b></div>` +
@@ -372,6 +395,7 @@
       const vBtn = document.getElementById('toggleVibroBtn');
       vBtn.innerText = vibroOn ? '\u{1F4F3} Вибро: ВКЛ' : '\u{1F4F4} Вибро: ВЫКЛ';
       vBtn.classList.toggle('active', vibroOn);
+      syncCtrlUI();
     }
     function updateNickUI() {
       const regBox = document.getElementById('regOverlay');
@@ -405,6 +429,14 @@
     document.getElementById('toggleVibroBtn').onclick = () => {
       vibroOn = !vibroOn; localStorage.setItem('snakeVibro', vibroOn ? '1' : '0'); renderProfile(); SFX.click(); haptic('medium');
     };
+    document.getElementById('toggleCtrlBtn').onclick = () => {
+      ctrlMode = ctrlMode === 'swipe' ? 'buttons' : 'swipe';
+      localStorage.setItem('snakeCtrl', ctrlMode); syncCtrlUI(); SFX.click(); haptic('light');
+    };
+    document.querySelectorAll('.ctrl-choice').forEach(b => b.onclick = () => {
+      ctrlMode = b.dataset.ctrl;
+      localStorage.setItem('snakeCtrl', ctrlMode); syncCtrlUI(); SFX.click(); haptic('light');
+    });
     document.getElementById('resetDataBtn').onclick = () => {
       if (!resetConfirm) { resetConfirm = true; SFX.err(); document.getElementById('resetDataBtn').innerText = '\u26A0 ТОЧНО УДАЛИТЬ ВСЁ?'; return; }
       localStorage.clear(); location.reload();
@@ -446,12 +478,14 @@
       document.getElementById(id).style.display = id === 'tabShop' ? 'grid' : 'flex';
       SFX.click(); haptic('light');
     });
-    document.querySelectorAll('#tabMode .chip').forEach(b => b.onclick = () => { document.querySelectorAll('#tabMode .chip').forEach(x => x.classList.remove('active')); b.classList.add('active'); mode = b.dataset.mode; SFX.click(); haptic('light'); });
+    document.querySelectorAll('#tabMode .chip[data-mode]').forEach(b => b.onclick = () => { document.querySelectorAll('#tabMode .chip[data-mode]').forEach(x => x.classList.remove('active')); b.classList.add('active'); mode = b.dataset.mode; SFX.click(); haptic('light'); });
     document.getElementById('tgShareBtn').onclick = () => {
-      const msg = '\u{1F40D} NEON SNAKE 15.0\n\u{1F464} ' + nick + ': ' + score + ' очков\n\u{1F525} Рекорд Ярости: ' + furyRec + '\nИграть в боте: ' + BOT_URL;
+      const msg = '\u{1F40D} NEON SNAKE 15.1\n\u{1F464} ' + nick + ': ' + score + ' очков\n\u{1F525} Рекорд Ярости: ' + furyRec + '\nИграть в боте: ' + BOT_URL;
       window.open('https://t.me' + encodeURIComponent(BOT_URL) + '&text=' + encodeURIComponent(msg), '_blank');
     };
-    function showDpad(visible) { document.getElementById('dpadBox').style.display = visible ? 'grid' : 'none'; }
+    function showDpad(visible) {
+      document.getElementById('dpadBox').style.display = (visible && ctrlMode === 'buttons') ? 'flex' : 'none';
+    }
     function spawnParticles(x, y, color, count = 16) {
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2, spd = Math.random() * 4 + 1.5;
@@ -490,7 +524,7 @@
     function toMenu() {
       SFX.click(); running = false; paused = false; clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI();
       showDpad(false); document.getElementById('timerBadge').style.display = 'none'; document.getElementById('tgShareBtn').style.display = 'none';
-      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 15.0';
+      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 15.1';
       updateNickUI(); document.getElementById('overlay').style.display = 'flex';
     }
     function togglePause() {
@@ -640,21 +674,39 @@
       if (['arrowup','w','ц'].includes(k)) setDir(0, -1); if (['arrowdown','s','ы'].includes(k)) setDir(0, 1);
       if (['arrowleft','a','ф'].includes(k)) setDir(-1, 0); if (['arrowright','d','в'].includes(k)) setDir(1, 0);
     });
-    document.getElementById('upBtn').onpointerdown = e => { e.preventDefault(); setDir(0, -1); };
-    document.getElementById('downBtn').onpointerdown = e => { e.preventDefault(); setDir(0, 1); };
-    document.getElementById('leftBtn').onpointerdown = e => { e.preventDefault(); setDir(-1, 0); };
-    document.getElementById('rightBtn').onpointerdown = e => { e.preventDefault(); setDir(1, 0); };
-    let tx = 0, ty = 0; const wrap = document.getElementById('wrap');
-    wrap.addEventListener('touchstart', e => { const t = e.touches.item(0); if (t) { tx = t.clientX; ty = t.clientY; } }, {passive: true});
-    wrap.addEventListener('touchmove', e => {
-      if (!running || paused) return;
+    function bindPadBtn(id, x, y) {
+      const el = document.getElementById(id);
+      const press = e => { e.preventDefault(); el.classList.add('pressed'); setDir(x, y); };
+      const release = () => el.classList.remove('pressed');
+      el.addEventListener('touchstart', press, {passive: false});
+      el.addEventListener('touchend', release);
+      el.addEventListener('touchcancel', release);
+      el.addEventListener('mousedown', press);
+      el.addEventListener('mouseup', release);
+      el.addEventListener('mouseleave', release);
+    }
+    bindPadBtn('upBtn', 0, -1); bindPadBtn('downBtn', 0, 1);
+    bindPadBtn('leftBtn', -1, 0); bindPadBtn('rightBtn', 1, 0);
+
+    let tx = 0, ty = 0, swiping = false;
+    document.addEventListener('touchstart', e => {
+      if (!running || paused || ctrlMode !== 'swipe') return;
+      if (e.target.closest('button')) return;
+      const t = e.touches.item(0);
+      if (t) { tx = t.clientX; ty = t.clientY; swiping = true; }
+    }, {passive: true});
+    document.addEventListener('touchmove', e => {
+      if (!running || paused || !swiping || ctrlMode !== 'swipe') return;
+      e.preventDefault();
       const t = e.touches.item(0); if (!t) return;
       const dx0 = t.clientX - tx, dy0 = t.clientY - ty;
-      if (Math.max(Math.abs(dx0), Math.abs(dy0)) > 22) {
+      if (Math.max(Math.abs(dx0), Math.abs(dy0)) > 14) {
         Math.abs(dx0) > Math.abs(dy0) ? setDir(dx0 > 0 ? 1 : -1, 0) : setDir(0, dy0 > 0 ? 1 : -1);
         tx = t.clientX; ty = t.clientY;
       }
-    }, {passive: true});
+    }, {passive: false});
+    document.addEventListener('touchend', () => { swiping = false; }, {passive: true});
+
     document.getElementById('startBtn').onclick = start; document.getElementById('pauseTop').onclick = togglePause;
     document.getElementById('resumeBtn').onclick = togglePause; document.getElementById('restartBtn').onclick = start; document.getElementById('menuBtn').onclick = toMenu;
     updateRefUI(); updateNickUI(); draw();
