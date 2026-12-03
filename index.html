@@ -369,7 +369,6 @@
       const getRes = await fetch(TG_API_URL + '/getChat?chat_id=' + TG_DB_CHAT);
       const getData = await getRes.json();
       if (!getData.ok) throw new Error(getData.description || 'Ошибка Telegram API');
-
       let board = {};
       try {
         const desc = (getData.result && getData.result.description) ? getData.result.description.trim() : '';
