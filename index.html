@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Snake 24.0</title>
+  <title>Neon Snake 25.0</title>
   <script src="https://telegram.org"></script>
   <style>
     body { background: radial-gradient(circle at 50% 20%, #15152b 0%, #07070d 85%); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; user-select: none; touch-action: none; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
@@ -113,7 +113,7 @@
       <button class="btn btn-pink" id="resetDataBtn" style="font-size:11px;padding:6px 14px">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
     </div>
     <div class="overlay" id="overlay">
-      <h1 id="title">NEON SNAKE 24.0</h1>
+      <h1 id="title">NEON SNAKE 25.0</h1>
       <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">6 режимов, 12 скинов и общий рейтинг игроков ТГ</p>
       <div class="tabs" id="menuTabs">
         <button class="tab-btn active" data-tab="tabMode">🎮 Игра</button>
@@ -362,37 +362,58 @@
       document.getElementById('toastTitle').innerText = title; document.getElementById('toastDesc').innerText = desc;
       const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000);
     }
-    const SB_URL = 'https://supabase.co';
-    const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0anJ5ZWtqbnBtbWx5YnJnY3N2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTIyNzUsImV4cCI6MjExMTgyODI3NX0.NnndywHol59bCcXzXccumhEKwcCJg1fJ2Boh2xsTbKo';
-    const SB_HEAD = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+    const BIN_ID  = '6b10d36875de94618d3f13e0';
+    const BIN_KEY = '$2a$10$MDTaOqzOOZxHT.a9QgLwRe/LemuB7sNg/TZvGGwsM8Wu.R9Tu5mbe';
+    const BIN_URL = 'https://jsonbin.io' + BIN_ID;
 
-    async function syncTopScore() {
-      if (record <= 0 || !nick) return;
-      try {
-        await fetch(SB_URL + '/rest/v1/leaderboard?on_conflict=id', {
-          method: 'POST',
-          headers: Object.assign({}, SB_HEAD, { 'Prefer': 'resolution=merge-duplicates' }),
-          body: JSON.stringify({
-            id: PLAYER_ID,
+    async function fetchAndMergeBoard(shouldSave) {
+      const getRes = await fetch(BIN_URL + '/latest', {
+        headers: { 'X-Master-Key': BIN_KEY, 'X-Bin-Meta': 'false' }
+      });
+      if (!getRes.ok) throw new Error('HTTP ' + getRes.status);
+      const raw = await getRes.json();
+      const board = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      delete board.init;
+
+      let changed = false;
+      if (shouldSave && record > 0 && nick) {
+        const prev = board[PLAYER_ID];
+        const bestScore = Math.max(record, prev ? (prev.score || 0) : 0);
+        const bestCycle = Math.max(maxCycleRec, prev ? (prev.cycle || 1) : 1);
+        if (!prev || prev.score !== bestScore || prev.cycle !== bestCycle || prev.name !== nick || prev.tag !== TG_TAG) {
+          board[PLAYER_ID] = {
             name: nick,
             tag: TG_TAG,
-            score: record,
-            cycle: maxCycleRec,
+            score: bestScore,
+            cycle: bestCycle,
             is_tg: Boolean(tgUser)
-          })
+          };
+          changed = true;
+        }
+      }
+      if (changed) {
+        await fetch(BIN_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Master-Key': BIN_KEY },
+          body: JSON.stringify(board)
         });
-      } catch (e) {}
+      }
+      return board;
+    }
+
+    function syncTopScore() {
+      if (record <= 0 || !nick) return;
+      fetchAndMergeBoard(true).catch(() => {});
     }
 
     async function renderLeaderboard() {
       const box = document.getElementById('tabTop');
       box.innerHTML = '<div style="color:#00f3ff;font-size:12px;padding:15px">⏳ Загрузка рейтинга Telegram...</div>';
       try {
-        await syncTopScore();
-        const res = await fetch(SB_URL + '/rest/v1/leaderboard?select=*&order=score.desc&limit=50', { headers: SB_HEAD });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const list = await res.json();
-        if (!Array.isArray(list) || list.length === 0) {
+        const board = await fetchAndMergeBoard(true);
+        const list = Object.entries(board).map(([id, v]) => ({ id, ...v }));
+        list.sort((a, b) => (b.score || 0) - (a.score || 0));
+        if (list.length === 0) {
           box.innerHTML = '<div style="color:#a0a0c0;font-size:11.5px;padding:15px">Пока никто не поставил рекорд.<br>Сыграй первым и возглавь Топ!</div>';
           return;
         }
@@ -411,7 +432,7 @@
         }
         box.innerHTML = html;
       } catch (e) {
-        box.innerHTML = '<div style="color:#ff007f;font-size:11px;padding:12px">Ошибка загрузки Топа (' + e.message + ').<br>Проверь интернет или таблицу Supabase.</div>';
+        box.innerHTML = '<div style="color:#ff007f;font-size:11px;padding:12px">Ошибка загрузки Топа (' + e.message + ').<br>Проверь интернет или ключ JSONBin.</div>';
       }
     }
 
@@ -565,7 +586,7 @@
     function toMenu() {
       SFX.click(); running = false; paused = false; stopBgm(); clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI();
       showDpad(false); document.getElementById('timerBadge').style.display = 'none'; document.getElementById('tgShareBtn').style.display = 'none';
-      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 24.0';
+      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 25.0';
       updateNickUI(); document.getElementById('overlay').style.display = 'flex';
     }
     function togglePause() { if (!running || document.getElementById('reviveOverlay').style.display === 'flex') return; SFX.click(); paused = !paused; document.getElementById('pauseOverlay').style.display = paused ? 'flex' : 'none'; showDpad(!paused); paused ? stopBgm() : startBgm(); }
