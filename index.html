@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Snake 22.0</title>
+  <title>Neon Snake 23.1</title>
+  <script src="https://telegram.org"></script>
   <style>
     body { background: radial-gradient(circle at 50% 20%, #15152b 0%, #07070d 85%); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; user-select: none; touch-action: none; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
     #bgCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
@@ -22,17 +23,17 @@
     .combo-track { flex: 1; height: 9px; background: #121220; border-radius: 8px; overflow: hidden; border: 1px solid #2a2a44; }
     .combo-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f3ff, #ff007f, #ffd700); transition: width 0.1s linear; }
     .combo-tag { font-size: 12px; font-weight: 900; color: #fdcb6e; min-width: 82px; text-align: right; }
-    .wrap { border: 3px solid #00f3ff; border-radius: 16px; box-shadow: 0 0 30px rgba(0,243,255,0.35), inset 0 0 20px rgba(0,0,0,0.8); background: #0c0c16; width: 96vw; max-width: 470px; aspect-ratio: 1/1; transition: 0.2s; }
+    .wrap { position: relative; border: 3px solid #00f3ff; border-radius: 16px; box-shadow: 0 0 30px rgba(0,243,255,0.35), inset 0 0 20px rgba(0,0,0,0.8); background: #0c0c16; width: 96vw; max-width: 470px; aspect-ratio: 1/1; transition: 0.2s; }
     .wrap.shielded { border-color: #00ffaa; box-shadow: 0 0 35px rgba(0,255,170,0.75); }
     .wrap.fury { border-color: #ff5500; box-shadow: 0 0 40px rgba(255,85,0,0.9); }
     .wrap.shake { animation: shakeAnim 0.35s; border-color: #ff007f; box-shadow: 0 0 35px #ff007f; }
     .wrap.pulse { border-color: #ffd700; box-shadow: 0 0 35px #ffd700; }
     @keyframes shakeAnim { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-7px, 4px); } 40% { transform: translate(7px, -4px); } 60% { transform: translate(-5px, -3px); } 80% { transform: translate(5px, 3px); } }
     canvas#game { display: block; border-radius: 13px; width: 100%; height: 100%; }
-    .overlay { position: absolute; inset: 0; background: rgba(8,8,15,0.84); backdrop-filter: blur(3px); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 13px; text-align: center; padding: 10px; z-index: 5; }
+    .overlay { position: absolute; inset: 0; background: rgba(8,8,15,0.86); backdrop-filter: blur(3px); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 13px; text-align: center; padding: 10px; z-index: 5; }
     .overlay h1 { margin: 0 0 4px; color: #00f3ff; text-shadow: 0 0 18px rgba(0,243,255,0.8); font-size: 20px; }
-    .tabs { display: flex; gap: 4px; margin: 5px 0 7px; background: rgba(19,19,34,0.92); padding: 4px; border-radius: 10px; border: 1px solid #2a2a44; }
-    .tab-btn { background: transparent; color: #a0a0c0; border: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-weight: bold; font-size: 11px; }
+    .tabs { display: flex; gap: 3px; margin: 5px 0 7px; background: rgba(19,19,34,0.92); padding: 4px; border-radius: 10px; border: 1px solid #2a2a44; flex-wrap: wrap; justify-content: center; }
+    .tab-btn { background: transparent; color: #a0a0c0; border: none; padding: 5px 8px; border-radius: 7px; cursor: pointer; font-weight: bold; font-size: 10.5px; }
     .tab-btn.active { background: linear-gradient(135deg, #00f3ff, #00b8d4); color: #090910; }
     .row { display: flex; gap: 5px; margin: 4px 0; flex-wrap: wrap; justify-content: center; max-width: 98%; }
     .chip { background: rgba(22,22,38,0.92); color: #a0a0c0; border: 1px solid #333355; padding: 6px 9px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; }
@@ -48,6 +49,8 @@
     .stat-cell b { display: block; color: #fff; font-size: 13px; margin-top: 1px; }
     .quest-box { width: 94%; max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin: 3px 0; }
     .q-card { background: rgba(21,21,37,0.94); border: 1px solid #2e2e4a; border-radius: 9px; padding: 6px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; text-align: left; }
+    .top-row { background: rgba(21,21,37,0.94); border: 1px solid #2e2e4a; border-radius: 8px; padding: 5px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+    .top-row.me { border-color: #00f3ff; background: rgba(0,243,255,0.14); }
     .q-btn { background: #00ffaa; color: #090910; border: none; border-radius: 6px; padding: 5px 8px; font-weight: bold; font-size: 10.5px; cursor: pointer; }
     .q-btn:disabled { background: #26263a; color: #777; cursor: default; }
     .btn { padding: 8px 18px; font-size: 13px; font-weight: 800; color: #090910; background: linear-gradient(135deg, #00f3ff, #00c8ff); border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 0 15px rgba(0,243,255,0.45); margin: 3px; min-width: 185px; }
@@ -110,12 +113,13 @@
       <button class="btn btn-pink" id="resetDataBtn" style="font-size:11px;padding:6px 14px">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
     </div>
     <div class="overlay" id="overlay">
-      <h1 id="title">NEON SNAKE 22.0</h1>
-      <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">6 режимов, 12 скинов со способностями и 24 трофея</p>
+      <h1 id="title">NEON SNAKE 23.1</h1>
+      <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">6 режимов, 12 скинов и общий рейтинг игроков ТГ</p>
       <div class="tabs" id="menuTabs">
         <button class="tab-btn active" data-tab="tabMode">🎮 Игра</button>
+        <button class="tab-btn" data-tab="tabTop">🏆 Топ</button>
         <button class="tab-btn" data-tab="tabQuests">📅 Квесты</button>
-        <button class="tab-btn" data-tab="tabShop">🛒 Магазин (12)</button>
+        <button class="tab-btn" data-tab="tabShop">🛒 Скины</button>
         <button class="tab-btn" data-tab="tabRef">👥 Друзья</button>
       </div>
       <div class="row tab-panel" id="tabMode">
@@ -130,6 +134,7 @@
           <button class="chip ctrl-choice" data-ctrl="buttons">🕹️ Кнопки</button>
         </div>
       </div>
+      <div class="quest-box tab-panel" id="tabTop" style="display:none"></div>
       <div class="quest-box tab-panel" id="tabQuests" style="display:none"></div>
       <div class="shop-grid tab-panel" id="tabShop" style="display:none"></div>
       <div class="row tab-panel" id="tabRef" style="display:none;flex-direction:column;align-items:center;gap:5px;width:94%">
@@ -187,16 +192,25 @@
     let gold = null, gTimer = 0, gemItem = null, gemTimer = 0, shieldItem = null, sTimer = 0;
     let hasShield = false, pendingSkin = null, resetConfirm = false, bombs = new Array(), particles = new Array(), floaters = new Array();
     let shockwaves = new Array(), deadParts = new Array(), deathFlash = 0;
-    let hue = 0, cycle = 1, stepCnt = 0, revivesUsed = 0, invuln = 0, eatenRun = 0, shieldsRun = 0, furyCountRun = 0, score = 0, furyScore = 0, timeLeft = 60, speed = 105;
+    let hue = 0, cycle = 1, maxCycleRec = Number(localStorage.getItem('snakeMaxCyc')) || 1, stepCnt = 0, revivesUsed = 0, invuln = 0, eatenRun = 0, shieldsRun = 0, furyCountRun = 0, score = 0, furyScore = 0, timeLeft = 60, speed = 105;
     let combo = 1, comboTime = 0, mode = 'classic', skin = localStorage.getItem('snakeSkin') || '#00f3ff';
     let paused = false, running = false, loop = null, blitzInt = null, bgmTimer = null, bgmStep = 0;
+
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    let localUid = localStorage.getItem('snakeUid');
+    if (!localUid) { localUid = 'loc_' + Math.random().toString(36).slice(2, 10); localStorage.setItem('snakeUid', localUid); }
+    const PLAYER_ID = tgUser ? 'tg_' + tgUser.id : localUid;
+    const TG_TAG = tgUser && tgUser.username ? '@' + tgUser.username : '';
 
     const getNum = k => Number(localStorage.getItem(k)) || 0;
     let record = getNum('snakeRec'), furyRec = getNum('snakeFuryRec'), furyExp = getNum('snakeFuryExp');
     let gems = getNum('snakeGems'), totalGames = getNum('snakeGames'), totalEaten = getNum('snakeEatenAll');
     let soundOn = localStorage.getItem('snakeSound') !== '0', musicOn = localStorage.getItem('snakeMusic') !== '0', vibroOn = localStorage.getItem('snakeVibro') !== '0';
     let ctrlMode = localStorage.getItem('snakeCtrl') === 'buttons' ? 'buttons' : 'swipe';
-    let nick = localStorage.getItem('snakeNick') || '';
+    let nick = localStorage.getItem('snakeNick') || (tgUser ? (tgUser.first_name || tgUser.username || '') : '');
+    if (nick && !localStorage.getItem('snakeNick')) localStorage.setItem('snakeNick', nick);
     let ownedSkins = JSON.parse(localStorage.getItem('snakeOwnedSkins') || 'null') || new Array('#00f3ff');
     if (!ownedSkins.includes(skin)) skin = '#00f3ff';
 
@@ -335,8 +349,9 @@
       });
     }
     function haptic(s = 'light') {
-      if (!vibroOn || !navigator.vibrate) return;
-      try { navigator.vibrate(s === 'heavy' || s === 'error' ? 45 : 18); } catch (e) {}
+      if (!vibroOn) return;
+      if (tg && tg.HapticFeedback) { try { s === 'error' || s === 'success' ? tg.HapticFeedback.notificationOccurred(s) : tg.HapticFeedback.impactOccurred(s); return; } catch (e) {} }
+      if (navigator.vibrate) { try { navigator.vibrate(s === 'heavy' || s === 'error' ? 45 : 18); } catch (e) {} }
     }
     function shareGame(text, url) {
       if (navigator.share) { navigator.share({ title: 'Cyber Zmey', text, url }).catch(() => {}); return; }
@@ -347,6 +362,59 @@
       document.getElementById('toastTitle').innerText = title; document.getElementById('toastDesc').innerText = desc;
       const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000);
     }
+    const DB_URL = 'https://firebasedatabase.app';
+
+    function syncTopScore() {
+      if (!DB_URL || record <= 0) return;
+      const payload = {
+        name: nick || 'Игрок',
+        tag: TG_TAG,
+        score: record,
+        cycle: maxCycleRec,
+        isTg: Boolean(tgUser),
+        updated: Date.now()
+      };
+      fetch(DB_URL + '/leaderboard/' + encodeURIComponent(PLAYER_ID) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    async function renderLeaderboard() {
+      const box = document.getElementById('tabTop');
+      box.innerHTML = '<div style="color:#00f3ff;font-size:12px;padding:15px">⏳ Загрузка рейтинга Telegram...</div>';
+      try {
+        const res = await fetch(DB_URL + '/leaderboard.json');
+        const data = await res.json();
+        const list = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })) : new Array();
+        if (record > 0 && !list.some(x => x.id === PLAYER_ID)) {
+          list.push({ id: PLAYER_ID, name: nick || 'Игрок', tag: TG_TAG, score: record, cycle: maxCycleRec, isTg: Boolean(tgUser) });
+        }
+        list.sort((a, b) => (b.score || 0) - (a.score || 0));
+        if (list.length === 0) {
+          box.innerHTML = '<div style="color:#a0a0c0;font-size:11.5px;padding:15px">Пока никто не поставил рекорд.<br>Сыграй первым и возглавь Топ!</div>';
+          return;
+        }
+        const myRank = list.findIndex(x => x.id === PLAYER_ID);
+        const top20 = list.slice(0, 20);
+        const medals = new Array(E(0x1F947), E(0x1F948), E(0x1F949));
+        let html = top20.map((p, i) => {
+          const isMe = p.id === PLAYER_ID;
+          const rankTxt = i < 3 ? medals.at(i) : '#' + (i + 1);
+          const tgMark = p.isTg ? E(0x2708) + ' ' : '';
+          const tagTxt = p.tag ? ' <span style="color:#a29bfe;font-size:9.5px">(' + p.tag + ')</span>' : '';
+          return '<div class="top-row ' + (isMe ? 'me' : '') + '"><div><b>' + rankTxt + ' ' + tgMark + (p.name || 'Игрок') + '</b>' + tagTxt + '</div><div style="text-align:right"><b style="color:#00f3ff">' + (p.score || 0) + '</b> <span style="color:#a0a0c0;font-size:9.5px">(Ц' + (p.cycle || 1) + ')</span></div></div>';
+        }).join('');
+        if (myRank >= 20) {
+          html += '<div class="top-row me" style="margin-top:4px"><div><b>#' + (myRank + 1) + ' ' + (nick || 'Ты') + '</b></div><div><b style="color:#00f3ff">' + record + '</b></div></div>';
+        }
+        box.innerHTML = html;
+      } catch (e) {
+        box.innerHTML = '<div style="color:#ff007f;font-size:11px;padding:12px">Не удалось загрузить Топ.<br>Проверь интернет или правила Firebase.</div>';
+      }
+    }
+
     function updateFuryRecUI() {
       const now = Date.now();
       if (furyRec > 0 && now >= furyExp) { furyRec = 0; furyExp = 0; localStorage.setItem('snakeFuryRec', 0); localStorage.setItem('snakeFuryExp', 0); showToast(E(0x1F4A8)+' Рекорд Ярости сгорел!', 'Прошло 5 часов'); }
@@ -414,68 +482,8 @@
       document.getElementById('gemCount').innerText = gems; document.getElementById('achBtnCnt').innerText = unlocked.length;
       renderShop(); renderQuests(); updateFuryRecUI(); updateRefUI();
     }
-    document.getElementById('saveNickBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699); updateRefUI(); SFX.click(); } };
-    document.getElementById('closeProfileBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); } if (!nick) return; resetConfirm = false; document.getElementById('resetDataBtn').innerText = E(0x1F5D1)+' СБРОСИТЬ ПРОГРЕСС'; SFX.click(); updateNickUI(); };
-    document.getElementById('nickBadge').onclick = () => { if (!running) { document.getElementById('nickInput').value = nick; renderProfile(); SFX.click(); document.getElementById('regOverlay').style.display = 'flex'; } };
-    document.getElementById('toggleSoundBtn').onclick = () => { soundOn = !soundOn; localStorage.setItem('snakeSound', soundOn ? '1' : '0'); renderProfile(); if (soundOn) { unlockAudio(); SFX.ach(); } };
-    document.getElementById('toggleMusicBtn').onclick = () => { musicOn = !musicOn; localStorage.setItem('snakeMusic', musicOn ? '1' : '0'); renderProfile(); if (musicOn) { unlockAudio(); SFX.click(); } else stopBgm(); };
-    document.getElementById('toggleVibroBtn').onclick = () => { vibroOn = !vibroOn; localStorage.setItem('snakeVibro', vibroOn ? '1' : '0'); renderProfile(); SFX.click(); haptic('medium'); };
-    document.getElementById('toggleCtrlBtn').onclick = () => { ctrlMode = ctrlMode === 'swipe' ? 'buttons' : 'swipe'; localStorage.setItem('snakeCtrl', ctrlMode); syncCtrlUI(); SFX.click(); haptic('light'); };
-    document.querySelectorAll('.ctrl-choice').forEach(b => b.onclick = () => { ctrlMode = b.dataset.ctrl; localStorage.setItem('snakeCtrl', ctrlMode); syncCtrlUI(); SFX.click(); haptic('light'); });
-    document.getElementById('resetDataBtn').onclick = () => { if (!resetConfirm) { resetConfirm = true; SFX.err(); document.getElementById('resetDataBtn').innerText = E(0x26A0)+' ТОЧНО УДАЛИТЬ ВСЁ?'; return; } localStorage.clear(); location.reload(); };
-
-    function updateRefUI() {
-      document.getElementById('refLinkInp').value = getMyRefLink();
-      if (localStorage.getItem('snakeRefRewarded') === '1') document.getElementById('refStatusTxt').innerText = E(0x2705)+' Награда +25 '+E(0x1F48E)+' получена!';
-      if (localStorage.getItem('snakeFriendApplied') === '1') document.getElementById('refCodeBox').style.display = 'none';
-    }
-    document.getElementById('copyRefBtn').onclick = () => { const link = getMyRefLink(); if (navigator.clipboard) navigator.clipboard.writeText(link); SFX.click(); showToast(E(0x1F4CB)+' Ссылка скопирована!', link); };
-    document.getElementById('sendRefBtn').onclick = () => {
-      const link = getMyRefLink();
-      if (localStorage.getItem('snakeRefRewarded') !== '1') { localStorage.setItem('snakeRefRewarded', '1'); addGems(25); unlock('friendly'); updateRefUI(); showToast(E(0x1F91D)+' +25 '+E(0x1F48E)+' за приглашение!', 'Ачивка получена'); }
-      shareGame(E(0x1F40D) + ' Залетай в Cyber Zmey! Попробуй побить мой рекорд (' + record + ' очков):', link);
-    };
-    document.getElementById('applyFriendBtn').onclick = () => {
-      if (localStorage.getItem('snakeFriendApplied') === '1') return;
-      const code = document.getElementById('friendCodeInp').value.trim();
-      if (!code || code.toLowerCase() === nick.toLowerCase()) { SFX.err(); showToast(E(0x274C)+' Ошибка', 'Введи ник друга (не свой)'); return; }
-      localStorage.setItem('snakeFriendApplied', '1'); addGems(15); updateRefUI(); SFX.ach();
-      showToast(E(0x1F381)+' Код друга принят!', '+15 ' + E(0x1F48E) + ' зачислено');
-    };
-    function unlock(id) {
-      if (unlocked.includes(id)) return;
-      unlocked.push(id); localStorage.setItem('snakeAch', JSON.stringify(unlocked)); document.getElementById('achBtnCnt').innerText = unlocked.length;
-      const a = ACHS.find(x => x.id === id); showToast(E(0x1F3C6)+' ' + a.t, a.d); SFX.ach(); haptic('success');
-    }
-    function getMyRefLink() {
-      const code = encodeURIComponent((nick || 'player').replace(/\s+/g, '_'));
-      return BOT_URL + '?start=ref_' + code;
-    }
-    function syncCtrlUI() {
-      const cBtn = document.getElementById('toggleCtrlBtn');
-      if (cBtn) { cBtn.innerText = ctrlMode === 'swipe' ? E(0x1F446)+' Упр: СВАЙПЫ' : E(0x1F579)+' Упр: КНОПКИ'; cBtn.classList.add('active'); }
-      document.querySelectorAll('.ctrl-choice').forEach(b => b.classList.toggle('active', b.dataset.ctrl === ctrlMode));
-    }
-    function renderProfile() {
-      document.getElementById('profileStatsBox').innerHTML =
-        '<div class="stat-cell">' + E(0x1F3AE) + ' Сыграно игр<b>' + totalGames + '</b></div><div class="stat-cell">' + E(0x1F34E) + ' Съедено еды<b>' + totalEaten + '</b></div>' +
-        '<div class="stat-cell">' + E(0x1F3C6) + ' Лучший счёт<b>' + record + '</b></div><div class="stat-cell">' + E(0x1F525) + ' Рекорд Ярости<b>' + furyRec + '</b></div>' +
-        '<div class="stat-cell">' + E(0x1F40D) + ' Скины<b>' + ownedSkins.length + '/' + SHOP_SKINS.length + '</b></div><div class="stat-cell">' + E(0x1F3C5) + ' Ачивки<b>' + unlocked.length + '/' + ACHS.length + '</b></div>';
-      const sBtn = document.getElementById('toggleSoundBtn'), mBtn = document.getElementById('toggleMusicBtn'), vBtn = document.getElementById('toggleVibroBtn');
-      sBtn.innerText = soundOn ? E(0x1F50A)+' Звуки: ВКЛ' : E(0x1F507)+' Звуки: ВЫКЛ'; sBtn.classList.toggle('active', soundOn);
-      mBtn.innerText = musicOn ? E(0x1F3B5)+' Музыка: ВКЛ' : E(0x1F507)+' Музыка: ВЫКЛ'; mBtn.classList.toggle('active', musicOn);
-      vBtn.innerText = vibroOn ? E(0x1F4F3)+' Вибро: ВКЛ' : E(0x1F4F4)+' Вибро: ВЫКЛ'; vBtn.classList.toggle('active', vibroOn);
-      syncCtrlUI();
-    }
-    function updateNickUI() {
-      renderProfile();
-      document.getElementById('regOverlay').style.display = nick ? 'none' : 'flex';
-      if (nick) document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699);
-      document.getElementById('gemCount').innerText = gems; document.getElementById('achBtnCnt').innerText = unlocked.length;
-      renderShop(); renderQuests(); updateFuryRecUI(); updateRefUI();
-    }
-    document.getElementById('saveNickBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699); updateRefUI(); SFX.click(); } };
-    document.getElementById('closeProfileBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); } if (!nick) return; resetConfirm = false; document.getElementById('resetDataBtn').innerText = E(0x1F5D1)+' СБРОСИТЬ ПРОГРЕСС'; SFX.click(); updateNickUI(); };
+    document.getElementById('saveNickBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699); updateRefUI(); syncTopScore(); SFX.click(); } };
+    document.getElementById('closeProfileBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); } if (!nick) return; resetConfirm = false; document.getElementById('resetDataBtn').innerText = E(0x1F5D1)+' СБРОСИТЬ ПРОГРЕСС'; syncTopScore(); SFX.click(); updateNickUI(); };
     document.getElementById('nickBadge').onclick = () => { if (!running) { document.getElementById('nickInput').value = nick; renderProfile(); SFX.click(); document.getElementById('regOverlay').style.display = 'flex'; } };
     document.getElementById('toggleSoundBtn').onclick = () => { soundOn = !soundOn; localStorage.setItem('snakeSound', soundOn ? '1' : '0'); renderProfile(); if (soundOn) { unlockAudio(); SFX.ach(); } };
     document.getElementById('toggleMusicBtn').onclick = () => { musicOn = !musicOn; localStorage.setItem('snakeMusic', musicOn ? '1' : '0'); renderProfile(); if (musicOn) { unlockAudio(); SFX.click(); } else stopBgm(); };
@@ -511,7 +519,9 @@
     document.getElementById('achCloseBtn').onclick = () => { SFX.click(); document.getElementById('achOverlay').style.display = 'none'; };
     document.querySelectorAll('#menuTabs .tab-btn').forEach(btn => btn.onclick = () => {
       document.querySelectorAll('#menuTabs .tab-btn').forEach(x => x.classList.remove('active')); document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
-      btn.classList.add('active'); document.getElementById(btn.dataset.tab).style.display = btn.dataset.tab === 'tabShop' ? 'grid' : 'flex'; SFX.click(); haptic('light');
+      btn.classList.add('active'); document.getElementById(btn.dataset.tab).style.display = btn.dataset.tab === 'tabShop' ? 'grid' : 'flex';
+      if (btn.dataset.tab === 'tabTop') renderLeaderboard();
+      SFX.click(); haptic('light');
     });
     document.querySelectorAll('#tabMode .chip').forEach(b => { if (b.dataset.mode) b.onclick = () => { document.querySelectorAll('#tabMode .chip').forEach(x => { if (x.dataset.mode) x.classList.remove('active'); }); b.classList.add('active'); mode = b.dataset.mode; SFX.click(); haptic('light'); }; });
     document.getElementById('tgShareBtn').onclick = () => {
@@ -555,7 +565,7 @@
     function toMenu() {
       SFX.click(); running = false; paused = false; stopBgm(); clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI();
       showDpad(false); document.getElementById('timerBadge').style.display = 'none'; document.getElementById('tgShareBtn').style.display = 'none';
-      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 22.0';
+      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 23.1';
       updateNickUI(); document.getElementById('overlay').style.display = 'flex';
     }
     function togglePause() { if (!running || document.getElementById('reviveOverlay').style.display === 'flex') return; SFX.click(); paused = !paused; document.getElementById('pauseOverlay').style.display = paused ? 'flex' : 'none'; showDpad(!paused); paused ? stopBgm() : startBgm(); }
@@ -598,6 +608,7 @@
     }
     function advanceCycle(hx, hy) {
       cycle++; updateCycleUI(); speed = getCycleSpeed(); clearInterval(loop); loop = setInterval(update, speed); startBgm();
+      if (cycle > maxCycleRec) { maxCycleRec = cycle; localStorage.setItem('snakeMaxCyc', maxCycleRec); }
       if (cycle >= 3) unlock('cyc3');
       if (mode === 'portal' && cycle >= 5) unlock('portal5');
       const rawBonus = (mode === 'hardcore' ? 100 : (mode === 'portal' ? 60 : 50)) * cycle;
@@ -669,7 +680,7 @@
         if (mode === 'ghost' && score >= 300) unlock('ghost300');
         if (mode === 'mines' && score >= 350) unlock('mines350');
         if (score >= 800) unlock('s800');
-        if (score > record) { record = score; document.getElementById('record').innerText = record; localStorage.setItem('snakeRec', record); }
+        if (score > record) { record = score; document.getElementById('record').innerText = record; localStorage.setItem('snakeRec', record); syncTopScore(); }
       } else snake.pop();
       draw();
     }
@@ -778,6 +789,7 @@
     };
     function finishGame() {
       running = false; paused = false; stopBgm(); clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI(); SFX.over(); haptic('error'); flashWrap('shake'); showDpad(false);
+      syncTopScore();
       document.getElementById('reviveOverlay').style.display = 'none'; deathFlash = 1;
       snake.forEach((p, idx) => {
         const col = getSegColor(idx);
@@ -800,7 +812,7 @@
       }
       finishGame();
     }
-    document.getElementById('reviveYesBtn').onclick = () => {
+    function handleReviveYes() {
       const cost = getReviveCost();
       if (revivesUsed >= 2 || gems < cost) return;
       addGems(-cost); revivesUsed++; bombs = new Array();
@@ -820,8 +832,9 @@
       document.getElementById('reviveOverlay').style.display = 'none';
       paused = false; showDpad(true); startBgm(); SFX.ach(); haptic('success');
       spawnParticles(9, 9, '#00ffaa', 30); spawnShockwave(9, 9, '#00ffaa', 90); spawnFloater(9, 9, 'ВТОРОЙ ШАНС!', '#00ffaa'); draw();
-    };
-    document.getElementById('reviveNoBtn').onclick = () => finishGame();
+    }
+    document.getElementById('reviveYesBtn').onclick = handleReviveYes;
+    document.getElementById('reviveNoBtn').onclick = finishGame;
     function setDir(x, y) {
       if (paused) return;
       const last = dirQueue.length > 0 ? dirQueue.at(-1) : {x: dx, y: dy};
@@ -911,7 +924,7 @@
 
     document.getElementById('startBtn').onclick = start; document.getElementById('pauseTop').onclick = togglePause;
     document.getElementById('resumeBtn').onclick = togglePause; document.getElementById('restartBtn').onclick = start; document.getElementById('menuBtn').onclick = toMenu;
-    updateRefUI(); updateNickUI(); draw();
+    syncTopScore(); updateRefUI(); updateNickUI(); draw();
   </script>
 </body>
 </html>
