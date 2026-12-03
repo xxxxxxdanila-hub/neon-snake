@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Snake 18.0</title>
-  <script src="https://telegram.org"></script>
+  <title>Neon Snake 22.0</title>
   <style>
-    body { background: radial-gradient(circle at 50% 20%, #15152b 0%, #07070d 85%); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; user-select: none; touch-action: none; overflow: hidden; }
+    body { background: radial-gradient(circle at 50% 20%, #15152b 0%, #07070d 85%); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; user-select: none; touch-action: none; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    #bgCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+    .top-bar, .header, .fury-bar, .combo-box, .wrap, .dpad { position: relative; z-index: 2; }
     .top-bar, .header, .fury-bar, .combo-box { width: 96vw; max-width: 470px; display: flex; justify-content: space-between; align-items: center; }
     .top-bar { margin-bottom: 4px; font-size: 13px; color: #a0a0c0; }
     .nick-badge { background: rgba(22,22,38,0.9); border: 1px solid #6c5ce7; color: #a29bfe; padding: 4px 12px; border-radius: 14px; cursor: pointer; font-weight: bold; }
@@ -21,40 +22,40 @@
     .combo-track { flex: 1; height: 9px; background: #121220; border-radius: 8px; overflow: hidden; border: 1px solid #2a2a44; }
     .combo-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f3ff, #ff007f, #ffd700); transition: width 0.1s linear; }
     .combo-tag { font-size: 12px; font-weight: 900; color: #fdcb6e; min-width: 82px; text-align: right; }
-    .wrap { position: relative; border: 3px solid #00f3ff; border-radius: 16px; box-shadow: 0 0 30px rgba(0,243,255,0.35), inset 0 0 20px rgba(0,0,0,0.8); background: #0c0c16; width: 96vw; max-width: 470px; aspect-ratio: 1/1; transition: 0.2s; }
+    .wrap { border: 3px solid #00f3ff; border-radius: 16px; box-shadow: 0 0 30px rgba(0,243,255,0.35), inset 0 0 20px rgba(0,0,0,0.8); background: #0c0c16; width: 96vw; max-width: 470px; aspect-ratio: 1/1; transition: 0.2s; }
     .wrap.shielded { border-color: #00ffaa; box-shadow: 0 0 35px rgba(0,255,170,0.75); }
     .wrap.fury { border-color: #ff5500; box-shadow: 0 0 40px rgba(255,85,0,0.9); }
     .wrap.shake { animation: shakeAnim 0.35s; border-color: #ff007f; box-shadow: 0 0 35px #ff007f; }
     .wrap.pulse { border-color: #ffd700; box-shadow: 0 0 35px #ffd700; }
     @keyframes shakeAnim { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-7px, 4px); } 40% { transform: translate(7px, -4px); } 60% { transform: translate(-5px, -3px); } 80% { transform: translate(5px, 3px); } }
-    canvas { display: block; border-radius: 13px; width: 100%; height: 100%; }
-    .overlay { position: absolute; inset: 0; background: rgba(8,8,15,0.96); backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 13px; text-align: center; padding: 10px; z-index: 5; }
+    canvas#game { display: block; border-radius: 13px; width: 100%; height: 100%; }
+    .overlay { position: absolute; inset: 0; background: rgba(8,8,15,0.84); backdrop-filter: blur(3px); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 13px; text-align: center; padding: 10px; z-index: 5; }
     .overlay h1 { margin: 0 0 4px; color: #00f3ff; text-shadow: 0 0 18px rgba(0,243,255,0.8); font-size: 20px; }
-    .tabs { display: flex; gap: 4px; margin: 5px 0 7px; background: #131322; padding: 4px; border-radius: 10px; border: 1px solid #2a2a44; }
+    .tabs { display: flex; gap: 4px; margin: 5px 0 7px; background: rgba(19,19,34,0.92); padding: 4px; border-radius: 10px; border: 1px solid #2a2a44; }
     .tab-btn { background: transparent; color: #a0a0c0; border: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-weight: bold; font-size: 11px; }
     .tab-btn.active { background: linear-gradient(135deg, #00f3ff, #00b8d4); color: #090910; }
     .row { display: flex; gap: 5px; margin: 4px 0; flex-wrap: wrap; justify-content: center; max-width: 98%; }
-    .chip { background: #161626; color: #a0a0c0; border: 1px solid #333355; padding: 6px 9px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; }
-    .chip.active { background: rgba(0,243,255,0.18); color: #00f3ff; border-color: #00f3ff; }
+    .chip { background: rgba(22,22,38,0.92); color: #a0a0c0; border: 1px solid #333355; padding: 6px 9px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; }
+    .chip.active { background: rgba(0,243,255,0.22); color: #00f3ff; border-color: #00f3ff; }
     .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; width: 94%; max-height: 175px; overflow-y: auto; margin: 4px 0; }
-    .shop-card { background: #151525; border: 1px solid #333355; border-radius: 9px; padding: 6px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 11px; }
+    .shop-card { background: rgba(21,21,37,0.94); border: 1px solid #333355; border-radius: 9px; padding: 6px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 11px; }
     .shop-card.owned { border-color: #6c5ce7; }
-    .shop-card.equipped { border-color: #00f3ff; background: rgba(0,243,255,0.14); }
+    .shop-card.equipped { border-color: #00f3ff; background: rgba(0,243,255,0.16); }
     .perk-tag { color: #a29bfe; font-size: 9.5px; line-height: 1.15; }
     .price-tag { color: #00f3ff; font-weight: bold; font-size: 10.5px; }
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 92%; margin: 6px 0; }
-    .stat-cell { background: #151525; border: 1px solid #2b2b45; border-radius: 8px; padding: 6px 8px; text-align: left; font-size: 10.5px; color: #a0a0c0; }
+    .stat-cell { background: rgba(21,21,37,0.94); border: 1px solid #2b2b45; border-radius: 8px; padding: 6px 8px; text-align: left; font-size: 10.5px; color: #a0a0c0; }
     .stat-cell b { display: block; color: #fff; font-size: 13px; margin-top: 1px; }
     .quest-box { width: 94%; max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin: 3px 0; }
-    .q-card { background: #151525; border: 1px solid #2e2e4a; border-radius: 9px; padding: 6px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; text-align: left; }
+    .q-card { background: rgba(21,21,37,0.94); border: 1px solid #2e2e4a; border-radius: 9px; padding: 6px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; text-align: left; }
     .q-btn { background: #00ffaa; color: #090910; border: none; border-radius: 6px; padding: 5px 8px; font-weight: bold; font-size: 10.5px; cursor: pointer; }
     .q-btn:disabled { background: #26263a; color: #777; cursor: default; }
     .btn { padding: 8px 18px; font-size: 13px; font-weight: 800; color: #090910; background: linear-gradient(135deg, #00f3ff, #00c8ff); border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 0 15px rgba(0,243,255,0.45); margin: 3px; min-width: 185px; }
-    .btn-pink { background: transparent; color: #ff007f; border: 2px solid #ff007f; box-shadow: none; }
-    .btn-gold { background: transparent; color: #fdcb6e; border: 2px solid #fdcb6e; box-shadow: none; }
+    .btn-pink { background: rgba(8,8,15,0.7); color: #ff007f; border: 2px solid #ff007f; box-shadow: none; }
+    .btn-gold { background: rgba(8,8,15,0.7); color: #fdcb6e; border: 2px solid #fdcb6e; box-shadow: none; }
     .inp { background: #161626; border: 2px solid #00f3ff; color: #fff; padding: 7px 10px; border-radius: 9px; font-size: 13px; text-align: center; margin: 4px 0; width: 78%; outline: none; user-select: text; }
     .ach-list { width: 92%; max-height: 215px; overflow-y: auto; text-align: left; margin: 8px 0; font-size: 11.5px; }
-    .ach-item { background: #161626; padding: 7px 10px; border-radius: 8px; margin-bottom: 5px; border-left: 3px solid #333; opacity: 0.5; }
+    .ach-item { background: rgba(22,22,38,0.94); padding: 7px 10px; border-radius: 8px; margin-bottom: 5px; border-left: 3px solid #333; opacity: 0.5; }
     .ach-item.unlocked { border-left-color: #fdcb6e; opacity: 1; }
     .toast { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); background: #161626; border: 2px solid #fdcb6e; color: #fff; padding: 10px 18px; border-radius: 12px; box-shadow: 0 0 25px rgba(253,203,110,0.6); z-index: 99; transition: top 0.4s; font-size: 13px; text-align: center; }
     .toast.show { top: 18px; }
@@ -66,6 +67,7 @@
   </style>
 </head>
 <body>
+  <canvas id="bgCanvas"></canvas>
   <div class="toast" id="toast">🏆 <b id="toastTitle">Уведомление</b><br><span id="toastDesc">Описание</span></div>
   <div class="top-bar">
     <span class="nick-badge" id="nickBadge">👤 Игрок ⚙</span>
@@ -108,12 +110,12 @@
       <button class="btn btn-pink" id="resetDataBtn" style="font-size:11px;padding:6px 14px">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
     </div>
     <div class="overlay" id="overlay">
-      <h1 id="title">NEON SNAKE 18.0</h1>
-      <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">Выбирай скины со способностями, проходи циклы и бей рекорды</p>
+      <h1 id="title">NEON SNAKE 22.0</h1>
+      <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">6 режимов, 12 скинов со способностями и 24 трофея</p>
       <div class="tabs" id="menuTabs">
         <button class="tab-btn active" data-tab="tabMode">🎮 Игра</button>
         <button class="tab-btn" data-tab="tabQuests">📅 Квесты</button>
-        <button class="tab-btn" data-tab="tabShop">🛒 Магазин</button>
+        <button class="tab-btn" data-tab="tabShop">🛒 Магазин (12)</button>
         <button class="tab-btn" data-tab="tabRef">👥 Друзья</button>
       </div>
       <div class="row tab-panel" id="tabMode">
@@ -121,6 +123,8 @@
         <button class="chip" data-mode="portal">🌀 Без стен</button>
         <button class="chip" data-mode="hardcore">🔥 Хардкор</button>
         <button class="chip" data-mode="blitz">⚡ Блиц 60с</button>
+        <button class="chip" data-mode="ghost">👻 Призрак</button>
+        <button class="chip" data-mode="mines">☢️ Минное поле</button>
         <div style="width:100%;display:flex;justify-content:center;gap:6px;margin-top:3px">
           <button class="chip active ctrl-choice" data-ctrl="swipe">👆 Свайпы</button>
           <button class="chip ctrl-choice" data-ctrl="buttons">🕹️ Кнопки</button>
@@ -128,17 +132,21 @@
       </div>
       <div class="quest-box tab-panel" id="tabQuests" style="display:none"></div>
       <div class="shop-grid tab-panel" id="tabShop" style="display:none"></div>
-      <div class="row tab-panel" id="tabRef" style="display:none;flex-direction:column;align-items:center;gap:5px;width:92%">
+      <div class="row tab-panel" id="tabRef" style="display:none;flex-direction:column;align-items:center;gap:5px;width:94%">
         <div style="font-size:11px;color:#a29bfe">Поделись ботом: <b id="refStatusTxt" style="color:#fff">+25 💎 за приглашение</b></div>
-        <input class="inp" id="refLinkInp" readonly value="https://t.me" style="margin:2px 0;padding:6px;font-size:11px;width:92%;color:#00f3ff">
+        <input class="inp" id="refLinkInp" readonly value="https://t.me" style="margin:1px 0;padding:5px;font-size:10.5px;width:94%;color:#00f3ff">
         <div style="display:flex;gap:6px">
           <button class="chip" id="copyRefBtn" style="border-color:#00f3ff;color:#00f3ff">📋 Копировать</button>
-          <button class="chip" id="sendRefBtn" style="background:#6c5ce7;color:#fff;border-color:#6c5ce7">🚀 Позвать в ТГ</button>
+          <button class="chip" id="sendRefBtn" style="background:#6c5ce7;color:#fff;border-color:#6c5ce7">🚀 Позвать друга</button>
+        </div>
+        <div id="refCodeBox" style="display:flex;gap:5px;width:94%;margin-top:4px">
+          <input class="inp" id="friendCodeInp" maxlength="20" placeholder="Ник друга (бонус +15 💎)" style="margin:0;padding:5px;font-size:11px;flex:1">
+          <button class="chip active" id="applyFriendBtn" style="padding:0 10px">🎁 ОК</button>
         </div>
       </div>
       <button class="btn" id="startBtn" style="margin-top:6px">ИГРАТЬ</button>
-      <button class="btn btn-gold" id="achOpenBtn">🏆 АЧИВКИ (<span id="achBtnCnt">0</span>/16)</button>
-      <button class="btn" id="tgShareBtn" style="background:#24A1DE;color:#fff;display:none">🚀 ФЛЕКСНУТЬ В ТГ</button>
+      <button class="btn btn-gold" id="achOpenBtn">🏆 АЧИВКИ (<span id="achBtnCnt">0</span>/24)</button>
+      <button class="btn" id="tgShareBtn" style="background:#24A1DE;color:#fff;display:none">🚀 ПОДЕЛИТЬСЯ</button>
     </div>
     <div class="overlay" id="reviveOverlay" style="display:none;z-index:8">
       <h1 style="color:#00ffaa">💖 ВТОРОЙ ШАНС?</h1>
@@ -155,7 +163,7 @@
       <button class="btn btn-pink" id="confirmNoBtn">❌ ОТМЕНА</button>
     </div>
     <div class="overlay" id="achOverlay" style="display:none">
-      <h1 style="color:#fdcb6e">ТРОФЕИ (16)</h1>
+      <h1 style="color:#fdcb6e">ТРОФЕИ (24)</h1>
       <div class="ach-list" id="achList"></div>
       <button class="btn" id="achCloseBtn">НАЗАД</button>
     </div>
@@ -179,7 +187,7 @@
     let gold = null, gTimer = 0, gemItem = null, gemTimer = 0, shieldItem = null, sTimer = 0;
     let hasShield = false, pendingSkin = null, resetConfirm = false, bombs = new Array(), particles = new Array(), floaters = new Array();
     let shockwaves = new Array(), deadParts = new Array(), deathFlash = 0;
-    let hue = 0, cycle = 1, revivesUsed = 0, invuln = 0, eatenRun = 0, shieldsRun = 0, furyCountRun = 0, score = 0, furyScore = 0, timeLeft = 60, speed = 105;
+    let hue = 0, cycle = 1, stepCnt = 0, revivesUsed = 0, invuln = 0, eatenRun = 0, shieldsRun = 0, furyCountRun = 0, score = 0, furyScore = 0, timeLeft = 60, speed = 105;
     let combo = 1, comboTime = 0, mode = 'classic', skin = localStorage.getItem('snakeSkin') || '#00f3ff';
     let paused = false, running = false, loop = null, blitzInt = null, bgmTimer = null, bgmStep = 0;
 
@@ -195,22 +203,32 @@
     const SHOP_SKINS = new Array(
       {id:'#00f3ff', name:E(0x1F48E)+' Неон', perk:'Базовый баланс', price:0},
       {id:'#00ff66', name:E(0x1F9EA)+' Токсик', perk:'+25% время дропа на поле', price:15},
+      {id:'#74b9ff', name:E(0x2744)+' Ледник', perk:'Скорость ниже на 10%', price:25},
       {id:'#ff5500', name:E(0x1F525)+' Магма', perk:'+15% очков в Ярости x5', price:30},
+      {id:'#ffeaa7', name:E(0x26A1)+' Молния', perk:'+35% шанс кристаллов '+E(0x1F48E), price:40},
       {id:'#ffd700', name:E(0x1F451)+' Голд', perk:'+45% шанс и +25% монет', price:50},
+      {id:'ghost',   name:E(0x1F47B)+' Призрак', perk:'Стартовый щит + полупрозрачность', price:65},
       {id:'#bd00ff', name:E(0x1F52E)+' Кибер', perk:'Комбо спадает на 25% медленнее', price:80},
-      {id:'rgb', name:E(0x1F308)+' RGB', perk:'+1 '+E(0x1F48E)+' за цикл и +10% очков', price:120}
+      {id:'#ff2a6d', name:E(0x1F9DB)+' Вампир', perk:'Щит за каждые 12 единиц еды', price:95},
+      {id:'rgb',     name:E(0x1F308)+' RGB', perk:'+1 '+E(0x1F48E)+' за цикл и +10% очков', price:120},
+      {id:'#55efc4', name:E(0x1F4A0)+' Кристалл', perk:'x2 шанс '+E(0x1F48E)+' и +20% Без стен', price:140},
+      {id:'cosmos',  name:E(0x1F30C)+' Космос', perk:'-50% цена воскрешения и +15% очков', price:200}
     );
     const getMaxCombo = () => skin === '#bd00ff' ? 58 : 45;
 
     const ACHS = new Array(
       {id:'first', t:'Первая кровь', d:'Съешь первую еду'}, {id:'gem1', t:'Охотник за '+E(0x1F48E), d:'Подбери кристалл на поле'},
-      {id:'friendly', t:'Дружелюбный', d:'Поделись ботом с другом'}, {id:'buyer', t:'Шопоголик', d:'Купи скин в магазине'},
+      {id:'friendly', t:'Дружелюбный', d:'Поделись игрой с другом'}, {id:'buyer', t:'Шопоголик', d:'Купи скин в магазине'},
       {id:'daily3', t:'Постоянный клиент', d:'Зайди в игру 3 дня подряд'}, {id:'fury', t:'Искра Ярости', d:'Впервые набей комбо x5'},
       {id:'fury3', t:'Берсерк', d:'Активируй Ярость x5 три раза за 1 игру'}, {id:'fury500', t:'Пламя арены', d:'Набей 500 очков Ярости за 1 игру'},
       {id:'sapper', t:'Сапёр', d:'Подорвись на бомбе под щитом'}, {id:'tank', t:'Непробиваемый', d:'Активируй 3 щита за одну игру'},
       {id:'eat30', t:'Обжора', d:'Съешь 30 единиц еды за одну игру'}, {id:'eat50', t:'Марафонец', d:'Съешь 50 единиц еды за одну игру'},
       {id:'hard300', t:'Железный человек', d:'Набери 300 очков в Хардкоре'}, {id:'blitz400', t:'Повелитель времени', d:'Набери 400 очков в Блице'},
-      {id:'rich250', t:'Кристальный магнат', d:'Накопи 250 '+E(0x1F48E)+' в кошельке'}, {id:'s800', t:'Бог Неона', d:'Набери 800 очков за одну игру'}
+      {id:'rich250', t:'Кристальный магнат', d:'Накопи 250 '+E(0x1F48E)+' в кошельке'}, {id:'s800', t:'Бог Неона', d:'Набери 800 очков за одну игру'},
+      {id:'cyc3', t:'Покоритель циклов', d:'Дойди до 3-го цикла за одну игру'}, {id:'portal5', t:'Мастер порталов', d:'Дойди до 5-го цикла в режиме «Без стен»'},
+      {id:'rev1', t:'Феникс', d:'Используй «Второй шанс» за '+E(0x1F48E)}, {id:'rev2', t:'Бессмертный', d:'Воскресни 2 раза за одну игру'},
+      {id:'skins3', t:'Коллекционер', d:'Собери 3 любых скина в магазине'}, {id:'skinsAll', t:'Повелитель стиля', d:'Собери все 12 скинов со способностями'},
+      {id:'ghost300', t:'Фантом неона', d:'Набери 300 очков в режиме «Призрак»'}, {id:'mines350', t:'Король сапёров', d:'Набери 350 очков в режиме «Минное поле»'}
     );
     let unlocked = (JSON.parse(localStorage.getItem('snakeAch') || 'null') || new Array()).filter(id => ACHS.some(a => a.id === id));
     localStorage.setItem('snakeAch', JSON.stringify(unlocked));
@@ -316,11 +334,13 @@
         if (qItem.cur >= qItem.max && !qItem.done) { qItem.done = true; saveDaily(); addGems(qItem.rew); renderQuests(); SFX.ach(); showToast(E(0x1F3AF)+' Квест выполнен!', '+' + qItem.rew + ' ' + E(0x1F48E)); }
       });
     }
-    const tg = window.Telegram ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
     function haptic(s = 'light') {
-      if (!vibroOn || !tg || !tg.HapticFeedback) return;
-      try { s === 'error' || s === 'success' ? tg.HapticFeedback.notificationOccurred(s) : tg.HapticFeedback.impactOccurred(s); } catch (e) {}
+      if (!vibroOn || !navigator.vibrate) return;
+      try { navigator.vibrate(s === 'heavy' || s === 'error' ? 45 : 18); } catch (e) {}
+    }
+    function shareGame(text, url) {
+      if (navigator.share) { navigator.share({ title: 'Cyber Zmey', text, url }).catch(() => {}); return; }
+      window.open('https://t.me' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank');
     }
     function showToast(title, desc) {
       if (document.getElementById('regOverlay').style.display === 'flex') return;
@@ -360,10 +380,17 @@
       document.getElementById('confirmOverlay').style.display = 'none';
       if (!pendingSkin || gems < pendingSkin.price) return;
       addGems(-pendingSkin.price); ownedSkins.push(pendingSkin.id); localStorage.setItem('snakeOwnedSkins', JSON.stringify(ownedSkins));
-      skin = pendingSkin.id; localStorage.setItem('snakeSkin', skin); unlock('buyer'); renderShop(); draw(); SFX.ach(); haptic('success');
+      skin = pendingSkin.id; localStorage.setItem('snakeSkin', skin); unlock('buyer');
+      if (ownedSkins.length >= 3) unlock('skins3');
+      if (ownedSkins.length >= SHOP_SKINS.length) unlock('skinsAll');
+      renderShop(); draw(); SFX.ach(); haptic('success');
       showToast(E(0x1F389)+' Куплено!', 'Скин ' + pendingSkin.name + ' надет'); pendingSkin = null;
     };
     document.getElementById('confirmNoBtn').onclick = () => { pendingSkin = null; document.getElementById('confirmOverlay').style.display = 'none'; SFX.click(); };
+    function getMyRefLink() {
+      const code = encodeURIComponent((nick || 'player').replace(/\s+/g, '_'));
+      return BOT_URL + '?start=ref_' + code;
+    }
     function syncCtrlUI() {
       const cBtn = document.getElementById('toggleCtrlBtn');
       if (cBtn) { cBtn.innerText = ctrlMode === 'swipe' ? E(0x1F446)+' Упр: СВАЙПЫ' : E(0x1F579)+' Упр: КНОПКИ'; cBtn.classList.add('active'); }
@@ -385,9 +412,9 @@
       document.getElementById('regOverlay').style.display = nick ? 'none' : 'flex';
       if (nick) document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699);
       document.getElementById('gemCount').innerText = gems; document.getElementById('achBtnCnt').innerText = unlocked.length;
-      renderShop(); renderQuests(); updateFuryRecUI();
+      renderShop(); renderQuests(); updateFuryRecUI(); updateRefUI();
     }
-    document.getElementById('saveNickBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699); SFX.click(); } };
+    document.getElementById('saveNickBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699); updateRefUI(); SFX.click(); } };
     document.getElementById('closeProfileBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); } if (!nick) return; resetConfirm = false; document.getElementById('resetDataBtn').innerText = E(0x1F5D1)+' СБРОСИТЬ ПРОГРЕСС'; SFX.click(); updateNickUI(); };
     document.getElementById('nickBadge').onclick = () => { if (!running) { document.getElementById('nickInput').value = nick; renderProfile(); SFX.click(); document.getElementById('regOverlay').style.display = 'flex'; } };
     document.getElementById('toggleSoundBtn').onclick = () => { soundOn = !soundOn; localStorage.setItem('snakeSound', soundOn ? '1' : '0'); renderProfile(); if (soundOn) { unlockAudio(); SFX.ach(); } };
@@ -397,11 +424,83 @@
     document.querySelectorAll('.ctrl-choice').forEach(b => b.onclick = () => { ctrlMode = b.dataset.ctrl; localStorage.setItem('snakeCtrl', ctrlMode); syncCtrlUI(); SFX.click(); haptic('light'); });
     document.getElementById('resetDataBtn').onclick = () => { if (!resetConfirm) { resetConfirm = true; SFX.err(); document.getElementById('resetDataBtn').innerText = E(0x26A0)+' ТОЧНО УДАЛИТЬ ВСЁ?'; return; } localStorage.clear(); location.reload(); };
 
-    function updateRefUI() { document.getElementById('refLinkInp').value = BOT_URL; if (localStorage.getItem('snakeRefRewarded') === '1') document.getElementById('refStatusTxt').innerText = E(0x2705)+' Награда +25 '+E(0x1F48E)+' получена!'; }
-    document.getElementById('copyRefBtn').onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(BOT_URL); SFX.click(); showToast(E(0x1F4CB)+' Ссылка скопирована!', BOT_URL); };
+    function updateRefUI() {
+      document.getElementById('refLinkInp').value = getMyRefLink();
+      if (localStorage.getItem('snakeRefRewarded') === '1') document.getElementById('refStatusTxt').innerText = E(0x2705)+' Награда +25 '+E(0x1F48E)+' получена!';
+      if (localStorage.getItem('snakeFriendApplied') === '1') document.getElementById('refCodeBox').style.display = 'none';
+    }
+    document.getElementById('copyRefBtn').onclick = () => { const link = getMyRefLink(); if (navigator.clipboard) navigator.clipboard.writeText(link); SFX.click(); showToast(E(0x1F4CB)+' Ссылка скопирована!', link); };
     document.getElementById('sendRefBtn').onclick = () => {
+      const link = getMyRefLink();
       if (localStorage.getItem('snakeRefRewarded') !== '1') { localStorage.setItem('snakeRefRewarded', '1'); addGems(25); unlock('friendly'); updateRefUI(); showToast(E(0x1F91D)+' +25 '+E(0x1F48E)+' за приглашение!', 'Ачивка получена'); }
-      window.open('https://t.me' + encodeURIComponent(BOT_URL) + '&text=' + encodeURIComponent(E(0x1F40D)+' Залетай в Neon Snake! Попробуй побить мой рекорд (' + record + ' очков): ' + BOT_URL), '_blank');
+      shareGame(E(0x1F40D) + ' Залетай в Cyber Zmey! Попробуй побить мой рекорд (' + record + ' очков):', link);
+    };
+    document.getElementById('applyFriendBtn').onclick = () => {
+      if (localStorage.getItem('snakeFriendApplied') === '1') return;
+      const code = document.getElementById('friendCodeInp').value.trim();
+      if (!code || code.toLowerCase() === nick.toLowerCase()) { SFX.err(); showToast(E(0x274C)+' Ошибка', 'Введи ник друга (не свой)'); return; }
+      localStorage.setItem('snakeFriendApplied', '1'); addGems(15); updateRefUI(); SFX.ach();
+      showToast(E(0x1F381)+' Код друга принят!', '+15 ' + E(0x1F48E) + ' зачислено');
+    };
+    function unlock(id) {
+      if (unlocked.includes(id)) return;
+      unlocked.push(id); localStorage.setItem('snakeAch', JSON.stringify(unlocked)); document.getElementById('achBtnCnt').innerText = unlocked.length;
+      const a = ACHS.find(x => x.id === id); showToast(E(0x1F3C6)+' ' + a.t, a.d); SFX.ach(); haptic('success');
+    }
+    function getMyRefLink() {
+      const code = encodeURIComponent((nick || 'player').replace(/\s+/g, '_'));
+      return BOT_URL + '?start=ref_' + code;
+    }
+    function syncCtrlUI() {
+      const cBtn = document.getElementById('toggleCtrlBtn');
+      if (cBtn) { cBtn.innerText = ctrlMode === 'swipe' ? E(0x1F446)+' Упр: СВАЙПЫ' : E(0x1F579)+' Упр: КНОПКИ'; cBtn.classList.add('active'); }
+      document.querySelectorAll('.ctrl-choice').forEach(b => b.classList.toggle('active', b.dataset.ctrl === ctrlMode));
+    }
+    function renderProfile() {
+      document.getElementById('profileStatsBox').innerHTML =
+        '<div class="stat-cell">' + E(0x1F3AE) + ' Сыграно игр<b>' + totalGames + '</b></div><div class="stat-cell">' + E(0x1F34E) + ' Съедено еды<b>' + totalEaten + '</b></div>' +
+        '<div class="stat-cell">' + E(0x1F3C6) + ' Лучший счёт<b>' + record + '</b></div><div class="stat-cell">' + E(0x1F525) + ' Рекорд Ярости<b>' + furyRec + '</b></div>' +
+        '<div class="stat-cell">' + E(0x1F40D) + ' Скины<b>' + ownedSkins.length + '/' + SHOP_SKINS.length + '</b></div><div class="stat-cell">' + E(0x1F3C5) + ' Ачивки<b>' + unlocked.length + '/' + ACHS.length + '</b></div>';
+      const sBtn = document.getElementById('toggleSoundBtn'), mBtn = document.getElementById('toggleMusicBtn'), vBtn = document.getElementById('toggleVibroBtn');
+      sBtn.innerText = soundOn ? E(0x1F50A)+' Звуки: ВКЛ' : E(0x1F507)+' Звуки: ВЫКЛ'; sBtn.classList.toggle('active', soundOn);
+      mBtn.innerText = musicOn ? E(0x1F3B5)+' Музыка: ВКЛ' : E(0x1F507)+' Музыка: ВЫКЛ'; mBtn.classList.toggle('active', musicOn);
+      vBtn.innerText = vibroOn ? E(0x1F4F3)+' Вибро: ВКЛ' : E(0x1F4F4)+' Вибро: ВЫКЛ'; vBtn.classList.toggle('active', vibroOn);
+      syncCtrlUI();
+    }
+    function updateNickUI() {
+      renderProfile();
+      document.getElementById('regOverlay').style.display = nick ? 'none' : 'flex';
+      if (nick) document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699);
+      document.getElementById('gemCount').innerText = gems; document.getElementById('achBtnCnt').innerText = unlocked.length;
+      renderShop(); renderQuests(); updateFuryRecUI(); updateRefUI();
+    }
+    document.getElementById('saveNickBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); document.getElementById('nickBadge').innerText = E(0x1F464) + ' ' + nick + ' ' + E(0x2699); updateRefUI(); SFX.click(); } };
+    document.getElementById('closeProfileBtn').onclick = () => { const v = document.getElementById('nickInput').value.trim(); if (v) { nick = v; localStorage.setItem('snakeNick', nick); } if (!nick) return; resetConfirm = false; document.getElementById('resetDataBtn').innerText = E(0x1F5D1)+' СБРОСИТЬ ПРОГРЕСС'; SFX.click(); updateNickUI(); };
+    document.getElementById('nickBadge').onclick = () => { if (!running) { document.getElementById('nickInput').value = nick; renderProfile(); SFX.click(); document.getElementById('regOverlay').style.display = 'flex'; } };
+    document.getElementById('toggleSoundBtn').onclick = () => { soundOn = !soundOn; localStorage.setItem('snakeSound', soundOn ? '1' : '0'); renderProfile(); if (soundOn) { unlockAudio(); SFX.ach(); } };
+    document.getElementById('toggleMusicBtn').onclick = () => { musicOn = !musicOn; localStorage.setItem('snakeMusic', musicOn ? '1' : '0'); renderProfile(); if (musicOn) { unlockAudio(); SFX.click(); } else stopBgm(); };
+    document.getElementById('toggleVibroBtn').onclick = () => { vibroOn = !vibroOn; localStorage.setItem('snakeVibro', vibroOn ? '1' : '0'); renderProfile(); SFX.click(); haptic('medium'); };
+    document.getElementById('toggleCtrlBtn').onclick = () => { ctrlMode = ctrlMode === 'swipe' ? 'buttons' : 'swipe'; localStorage.setItem('snakeCtrl', ctrlMode); syncCtrlUI(); SFX.click(); haptic('light'); };
+    document.querySelectorAll('.ctrl-choice').forEach(b => b.onclick = () => { ctrlMode = b.dataset.ctrl; localStorage.setItem('snakeCtrl', ctrlMode); syncCtrlUI(); SFX.click(); haptic('light'); });
+    document.getElementById('resetDataBtn').onclick = () => { if (!resetConfirm) { resetConfirm = true; SFX.err(); document.getElementById('resetDataBtn').innerText = E(0x26A0)+' ТОЧНО УДАЛИТЬ ВСЁ?'; return; } localStorage.clear(); location.reload(); };
+
+    function updateRefUI() {
+      document.getElementById('refLinkInp').value = getMyRefLink();
+      if (localStorage.getItem('snakeRefRewarded') === '1') document.getElementById('refStatusTxt').innerText = E(0x2705)+' Награда +25 '+E(0x1F48E)+' получена!';
+      if (localStorage.getItem('snakeFriendApplied') === '1') document.getElementById('refCodeBox').style.display = 'none';
+    }
+    document.getElementById('copyRefBtn').onclick = () => { const link = getMyRefLink(); if (navigator.clipboard) navigator.clipboard.writeText(link); SFX.click(); showToast(E(0x1F4CB)+' Ссылка скопирована!', link); };
+    document.getElementById('sendRefBtn').onclick = () => {
+      const link = getMyRefLink();
+      if (localStorage.getItem('snakeRefRewarded') !== '1') { localStorage.setItem('snakeRefRewarded', '1'); addGems(25); unlock('friendly'); updateRefUI(); showToast(E(0x1F91D)+' +25 '+E(0x1F48E)+' за приглашение!', 'Ачивка получена'); }
+      shareGame(E(0x1F40D) + ' Залетай в Cyber Zmey! Попробуй побить мой рекорд (' + record + ' очков):', link);
+    };
+    document.getElementById('applyFriendBtn').onclick = () => {
+      if (localStorage.getItem('snakeFriendApplied') === '1') return;
+      const code = document.getElementById('friendCodeInp').value.trim();
+      if (!code || code.toLowerCase() === nick.toLowerCase()) { SFX.err(); showToast(E(0x274C)+' Ошибка', 'Введи ник друга (не свой)'); return; }
+      localStorage.setItem('snakeFriendApplied', '1'); addGems(15); updateRefUI(); SFX.ach();
+      showToast(E(0x1F381)+' Код друга принят!', '+15 ' + E(0x1F48E) + ' зачислено');
     };
     function unlock(id) {
       if (unlocked.includes(id)) return;
@@ -415,7 +514,9 @@
       btn.classList.add('active'); document.getElementById(btn.dataset.tab).style.display = btn.dataset.tab === 'tabShop' ? 'grid' : 'flex'; SFX.click(); haptic('light');
     });
     document.querySelectorAll('#tabMode .chip').forEach(b => { if (b.dataset.mode) b.onclick = () => { document.querySelectorAll('#tabMode .chip').forEach(x => { if (x.dataset.mode) x.classList.remove('active'); }); b.classList.add('active'); mode = b.dataset.mode; SFX.click(); haptic('light'); }; });
-    document.getElementById('tgShareBtn').onclick = () => window.open('https://t.me' + encodeURIComponent(BOT_URL) + '&text=' + encodeURIComponent(E(0x1F40D) + ' NEON SNAKE 18.0\n' + E(0x1F464) + ' ' + nick + ': ' + score + ' очков (Цикл ' + cycle + ')\n' + E(0x1F525) + ' Рекорд Ярости: ' + furyRec), '_blank');
+    document.getElementById('tgShareBtn').onclick = () => {
+      shareGame(E(0x1F40D) + ' CYBER ZMEY\n' + E(0x1F464) + ' ' + nick + ': ' + score + ' очков (Цикл ' + cycle + ')\n' + E(0x1F525) + ' Рекорд Ярости: ' + furyRec, getMyRefLink());
+    };
 
     function showDpad(v) { const s = v && ctrlMode === 'buttons'; document.getElementById('dpadBox').style.display = s ? 'grid' : 'none'; document.getElementById('wrap').classList.toggle('btn-mode', s); }
     function spawnParticles(x, y, color, count = 16) { for (let i = 0; i < count; i++) { const a = Math.random() * 6.28, s = Math.random() * 4.5 + 1.5; particles.push({ x: x * grid + grid / 2, y: y * grid + grid / 2, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color }); } }
@@ -429,14 +530,18 @@
       else { tag.innerText = 'КОМБО x' + combo; tag.style.color = '#fdcb6e'; document.getElementById('wrap').classList.remove('fury'); }
     }
     const setShield = v => { hasShield = v; document.getElementById('shieldBadge').style.display = v ? 'inline' : 'none'; document.getElementById('wrap').classList.toggle('shielded', v); };
-    const getCycleSpeed = () => mode === 'hardcore' ? Math.max(58, 80 - (cycle - 1) * 4) : (mode === 'portal' || mode === 'blitz' ? Math.max(68, 105 - (cycle - 1) * 5) : Math.max(72, 105 - (cycle - 1) * 4));
+    const getCycleSpeed = () => {
+      const base = mode === 'hardcore' ? Math.max(58, 80 - (cycle - 1) * 4) : (mode === 'portal' || mode === 'blitz' || mode === 'ghost' ? Math.max(68, 105 - (cycle - 1) * 5) : Math.max(72, 105 - (cycle - 1) * 4));
+      return skin === '#74b9ff' ? Math.round(base * 1.1) : base;
+    };
     const updateCycleUI = () => { const b = document.getElementById('cycleBadge'); b.innerText = E(0x1F30A) + ' ЦИКЛ ' + cycle; b.style.color = cycle >= 4 ? '#ff5500' : (cycle >= 2 ? '#fdcb6e' : '#a29bfe'); };
 
     function start() {
       unlockAudio(); SFX.click(); totalGames++; localStorage.setItem('snakeGames', totalGames);
       snake = new Array({x: 9, y: 9}, {x: 8, y: 9}, {x: 7, y: 9}); dx = 1; dy = 0; dirQueue = new Array();
-      score = 0; furyScore = 0; cycle = 1; revivesUsed = 0; invuln = 0; eatenRun = 0; shieldsRun = 0; furyCountRun = 0; combo = 1; comboTime = 0; bgmStep = 0;
-      gold = null; gemItem = null; shieldItem = null; bombs = new Array(); particles = new Array(); floaters = new Array(); shockwaves = new Array(); deadParts = new Array(); deathFlash = 0; setShield(false);
+      score = 0; furyScore = 0; cycle = 1; stepCnt = 0; revivesUsed = 0; invuln = 0; eatenRun = 0; shieldsRun = 0; furyCountRun = 0; combo = 1; comboTime = 0; bgmStep = 0;
+      gold = null; gemItem = null; shieldItem = null; bombs = new Array(); particles = new Array(); floaters = new Array(); shockwaves = new Array(); deadParts = new Array(); deathFlash = 0;
+      setShield(skin === 'ghost');
       paused = false; running = true; timeLeft = 60; speed = getCycleSpeed(); updateCycleUI();
       document.getElementById('score').innerText = 0; document.getElementById('tgShareBtn').style.display = 'none';
       document.getElementById('overlay').style.display = 'none'; document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none';
@@ -450,7 +555,7 @@
     function toMenu() {
       SFX.click(); running = false; paused = false; stopBgm(); clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI();
       showDpad(false); document.getElementById('timerBadge').style.display = 'none'; document.getElementById('tgShareBtn').style.display = 'none';
-      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 18.0';
+      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 22.0';
       updateNickUI(); document.getElementById('overlay').style.display = 'flex';
     }
     function togglePause() { if (!running || document.getElementById('reviveOverlay').style.display === 'flex') return; SFX.click(); paused = !paused; document.getElementById('pauseOverlay').style.display = paused ? 'flex' : 'none'; showDpad(!paused); paused ? stopBgm() : startBgm(); }
@@ -460,19 +565,28 @@
       if (isOccupied(fx, fy)) return spawn();
       food = {x: fx, y: fy, icon: FOOD_POOL.at(Math.floor(Math.random() * FOOD_POOL.length))};
       const durMult = skin === '#00ff66' ? 1.25 : 1;
-      const goldChance = skin === '#ffd700' ? 0.32 : 0.22;
-      if (!gemItem && Math.random() < 0.24) { gemItem = {x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles)}; gemTimer = Math.round(65 * durMult); }
+      const mineMult = mode === 'mines' ? 2 : 1;
+      const goldChance = (skin === '#ffd700' ? 0.32 : 0.22) * mineMult;
+      const gemChance = (skin === '#55efc4' ? 0.48 : (skin === '#ffeaa7' ? 0.33 : 0.24)) * mineMult;
+      if (!gemItem && Math.random() < gemChance) { gemItem = {x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles)}; gemTimer = Math.round(65 * durMult); }
       if (!gold && Math.random() < goldChance) { gold = {x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles)}; gTimer = Math.round(55 * durMult); }
       if (!shieldItem && !hasShield && Math.random() < 0.20) { shieldItem = {x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles)}; sTimer = Math.round(60 * durMult); }
-      const maxBombs = mode === 'hardcore' ? Math.min(8, 5 + (cycle - 1)) : (mode === 'blitz' ? Math.min(4, 2 + Math.floor((cycle - 1) / 2)) : Math.min(6, 3 + Math.floor((cycle - 1) / 2)));
-      if (bombs.length < maxBombs && Math.random() < 0.45 + Math.min(0.25, (cycle - 1) * 0.05)) {
-        let bx = Math.floor(Math.random() * tiles), by = Math.floor(Math.random() * tiles), head = snake.at(0);
-        if (!isOccupied(bx, by) && (bx !== food.x || by !== food.y) && Math.abs(bx - head.x) + Math.abs(by - head.y) > 4) bombs.push({x: bx, y: by, life: 95 + (mode === 'portal' ? (cycle - 1) * 15 : 0)});
+      const maxBombs = mode === 'mines' ? Math.min(14, 8 + cycle) : (mode === 'hardcore' ? Math.min(8, 5 + (cycle - 1)) : (mode === 'blitz' ? Math.min(4, 2 + Math.floor((cycle - 1) / 2)) : Math.min(6, 3 + Math.floor((cycle - 1) / 2))));
+      const bombProb = mode === 'mines' ? 0.92 : (0.45 + Math.min(0.25, (cycle - 1) * 0.05));
+      const addCount = mode === 'mines' ? 2 : 1;
+      for (let k = 0; k < addCount; k++) {
+        if (bombs.length < maxBombs && Math.random() < bombProb) {
+          let bx = Math.floor(Math.random() * tiles), by = Math.floor(Math.random() * tiles), head = snake.at(0);
+          if (!isOccupied(bx, by) && (bx !== food.x || by !== food.y) && Math.abs(bx - head.x) + Math.abs(by - head.y) > 4) bombs.push({x: bx, y: by, life: mode === 'mines' ? 70 : (95 + (mode === 'portal' ? (cycle - 1) * 15 : 0))});
+        }
       }
     }
     function addPoints(pts) {
       let mult = 1;
+      if (mode === 'ghost') mult += 0.25;
       if (skin === 'rgb') mult += 0.10;
+      if (skin === 'cosmos') mult += 0.15;
+      if (skin === '#55efc4' && mode === 'portal') mult += 0.20;
       if (skin === '#ff5500' && combo >= 5) mult += 0.15;
       const finalPts = Math.round(pts * mult);
       score += finalPts; addQuestProgress('score', score, true);
@@ -484,6 +598,8 @@
     }
     function advanceCycle(hx, hy) {
       cycle++; updateCycleUI(); speed = getCycleSpeed(); clearInterval(loop); loop = setInterval(update, speed); startBgm();
+      if (cycle >= 3) unlock('cyc3');
+      if (mode === 'portal' && cycle >= 5) unlock('portal5');
       const rawBonus = (mode === 'hardcore' ? 100 : (mode === 'portal' ? 60 : 50)) * cycle;
       const bonus = mode !== 'blitz' ? addPoints(rawBonus) : 0;
       if (skin === 'rgb') addGems(1);
@@ -495,6 +611,7 @@
 
     function update() {
       if (paused) return;
+      stepCnt++;
       if (invuln > 0) invuln--;
       if (comboTime > 0 && --comboTime <= 0) { combo = 1; updateComboUI(); }
       if (comboTime > 0) updateComboUI();
@@ -528,14 +645,18 @@
       if (h.x === food.x && h.y === food.y) {
         const wasFury = combo >= 5; if (comboTime > 0 && combo < 5) combo++; comboTime = getMaxCombo(); updateComboUI();
         if (combo >= 5 && !wasFury) { SFX.fury(); unlock('fury'); furyCountRun++; addQuestProgress('fury', 1); if (furyCountRun >= 3) unlock('fury3'); } else SFX.eat(combo);
-        const basePts = mode === 'hardcore' ? 20 : (mode === 'blitz' ? 10 + (cycle - 1) * 5 : 10);
+        const basePts = mode === 'hardcore' ? 20 : (mode === 'mines' ? 15 : (mode === 'blitz' ? 10 + (cycle - 1) * 5 : 10));
         const pts = addPoints(basePts * combo); eatenRun++; totalEaten++; localStorage.setItem('snakeEatenAll', totalEaten);
         addQuestProgress('eat', 1); unlock('first'); if (eatenRun >= 30) unlock('eat30'); if (eatenRun >= 50) unlock('eat50'); haptic('medium');
         spawnParticles(food.x, food.y, '#ff007f', 16); spawnShockwave(food.x, food.y, '#ff007f', 42); spawnFloater(food.x, food.y, '+' + pts, '#00f3ff'); flashWrap('pulse');
+        if (skin === '#ff2a6d' && eatenRun % 12 === 0 && !hasShield) {
+          setShield(true); if (++shieldsRun >= 3) unlock('tank'); SFX.shield();
+          spawnFloater(h.x, h.y - 0.5, E(0x1F9DB)+' ЩИТ ВАМПИРА!', '#ff2a6d');
+        }
         if (mode === 'blitz' && score >= cycle * 150) advanceCycle(h.x, h.y);
         else if (mode === 'hardcore' && eatenRun % 8 === 0) advanceCycle(h.x, h.y);
         else if (mode === 'portal' && eatenRun % 12 === 0) advanceCycle(h.x, h.y);
-        else if (mode === 'classic' && eatenRun % 10 === 0) advanceCycle(h.x, h.y);
+        else if ((mode === 'classic' || mode === 'ghost' || mode === 'mines') && eatenRun % 10 === 0) advanceCycle(h.x, h.y);
         spawn(); ate = true;
       }
       if (gemItem && h.x === gemItem.x && h.y === gemItem.y) { const g = combo >= 5 ? 2 : 1; addGems(g); unlock('gem1'); SFX.gem(); haptic('success'); spawnParticles(gemItem.x, gemItem.y, '#00f3ff', 24); spawnShockwave(gemItem.x, gemItem.y, '#00f3ff', 65); spawnFloater(gemItem.x, gemItem.y, '+' + g + ' ' + E(0x1F48E), '#00f3ff'); gemItem = null; }
@@ -545,10 +666,19 @@
         document.getElementById('score').innerText = score;
         if (mode === 'hardcore' && score >= 300) unlock('hard300');
         if (mode === 'blitz' && score >= 400) unlock('blitz400');
+        if (mode === 'ghost' && score >= 300) unlock('ghost300');
+        if (mode === 'mines' && score >= 350) unlock('mines350');
         if (score >= 800) unlock('s800');
         if (score > record) { record = score; document.getElementById('record').innerText = record; localStorage.setItem('snakeRec', record); }
       } else snake.pop();
       draw();
+    }
+    function getSegColor(i) {
+      if (combo >= 5) return '#ff5500';
+      if (skin === 'rgb') return 'hsl(' + ((hue - i * 14 + 360) % 360) + ',100%,55%)';
+      if (skin === 'cosmos') return i % 2 === 0 ? '#a29bfe' : '#fd79a8';
+      if (skin === 'ghost') return '#dfe6e9';
+      return skin;
     }
     function draw() {
       hue = (hue + 8) % 360;
@@ -570,25 +700,30 @@
 
       if (snake.length > 0) {
         ctx.save();
-        if (invuln > 0 && invuln % 2 === 1) ctx.globalAlpha = 0.45;
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        const pts = snake.map(p => ({ x: p.x * grid + grid / 2, y: p.y * grid + grid / 2 }));
-        for (let i = pts.length - 1; i > 0; i--) {
-          const p0 = pts.at(i), p1 = pts.at(i - 1);
-          if (Math.abs(snake.at(i).x - snake.at(i - 1).x) > 1 || Math.abs(snake.at(i).y - snake.at(i - 1).y) > 1) continue;
-          const t = i / pts.length, w = Math.max(6, (grid * 0.72) * (1 - t * 0.58));
-          const col = combo >= 5 ? '#ff5500' : (skin === 'rgb' ? 'hsl(' + ((hue - i * 14 + 360) % 360) + ',100%,55%)' : skin);
-          const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
-          ctx.strokeStyle = '#06060c'; ctx.lineWidth = w + 3.5;
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(p0.x, p0.y, mx, my); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-          ctx.shadowBlur = 12; ctx.shadowColor = hasShield ? '#00ffaa' : col;
-          ctx.strokeStyle = col; ctx.lineWidth = w;
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(p0.x, p0.y, mx, my); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'; ctx.lineWidth = w * 0.34;
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y - 1); ctx.lineTo(p1.x, p1.y - 1); ctx.stroke();
+        const isPhase = mode === 'ghost' && running && (stepCnt % 18 >= 8);
+        if (!isPhase) {
+          if (skin === 'ghost') ctx.globalAlpha = 0.62;
+          if (invuln > 0 && invuln % 2 === 1) ctx.globalAlpha = 0.38;
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          const pts = snake.map(p => ({ x: p.x * grid + grid / 2, y: p.y * grid + grid / 2 }));
+          for (let i = pts.length - 1; i > 0; i--) {
+            const p0 = pts.at(i), p1 = pts.at(i - 1);
+            if (Math.abs(snake.at(i).x - snake.at(i - 1).x) > 1 || Math.abs(snake.at(i).y - snake.at(i - 1).y) > 1) continue;
+            const t = i / pts.length, w = Math.max(6, (grid * 0.72) * (1 - t * 0.58));
+            const col = getSegColor(i);
+            const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+            ctx.strokeStyle = '#06060c'; ctx.lineWidth = w + 3.5;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(p0.x, p0.y, mx, my); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            ctx.shadowBlur = 12; ctx.shadowColor = hasShield ? '#00ffaa' : col;
+            ctx.strokeStyle = col; ctx.lineWidth = w;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(p0.x, p0.y, mx, my); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'; ctx.lineWidth = w * 0.34;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y - 1); ctx.lineTo(p1.x, p1.y - 1); ctx.stroke();
+          }
         }
-        const head = pts.at(0), hCol = combo >= 5 ? '#ff5500' : (skin === 'rgb' ? 'hsl(' + hue + ',100%,55%)' : skin), hRad = grid * 0.41;
+        const head = { x: snake.at(0).x * grid + grid / 2, y: snake.at(0).y * grid + grid / 2 };
+        const hCol = getSegColor(0), hRad = grid * 0.41;
         const tick = Math.sin(Date.now() / 120);
         if (tick > -0.1) {
           const tLen = 5 + tick * 4, tx0 = head.x + dx * hRad * 0.9, ty0 = head.y + dy * hRad * 0.9, tx1 = tx0 + dx * tLen, ty1 = ty0 + dy * tLen;
@@ -637,12 +772,15 @@
       ctx.globalAlpha = 1;
     }
 
-    const getReviveCost = () => revivesUsed === 0 ? 20 : 50;
+    const getReviveCost = () => {
+      const base = revivesUsed === 0 ? 20 : 50;
+      return skin === 'cosmos' ? base / 2 : base;
+    };
     function finishGame() {
       running = false; paused = false; stopBgm(); clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI(); SFX.over(); haptic('error'); flashWrap('shake'); showDpad(false);
       document.getElementById('reviveOverlay').style.display = 'none'; deathFlash = 1;
       snake.forEach((p, idx) => {
-        const col = skin === 'rgb' ? 'hsl(' + ((hue - idx * 14 + 360) % 360) + ',100%,55%)' : skin;
+        const col = getSegColor(idx);
         const a = Math.random() * 6.28, sp = Math.random() * 6 + 2;
         deadParts.push({ x: p.x * grid + grid / 2, y: p.y * grid + grid / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * 3, vr: (Math.random() - 0.5) * 0.4, sz: Math.max(7, 15 - idx * 0.4), color: col, life: 1 });
         spawnParticles(p.x, p.y, '#ff007f', 4);
@@ -666,6 +804,7 @@
       const cost = getReviveCost();
       if (revivesUsed >= 2 || gems < cost) return;
       addGems(-cost); revivesUsed++; bombs = new Array();
+      unlock('rev1'); if (revivesUsed >= 2) unlock('rev2');
       const len = Math.min(snake.length || 3, 24);
       snake = new Array();
       let sx = 9, sy = 9, sdx = -1;
@@ -708,6 +847,68 @@
       if (Math.max(Math.abs(dx0), Math.abs(dy0)) > 14) { Math.abs(dx0) > Math.abs(dy0) ? setDir(dx0 > 0 ? 1 : -1, 0) : setDir(0, dy0 > 0 ? 1 : -1); tx = e.touches.item(0).clientX; ty = e.touches.item(0).clientY; }
     }, {passive: false});
     document.addEventListener('touchend', () => { swiping = false; }, {passive: true});
+
+    const bgC = document.getElementById('bgCanvas'), bgCtx = bgC.getContext('2d');
+    let bgW = 0, bgH = 0, bgStars = new Array(), bgTrail = new Array(), bgTarget = {x: 200, y: 200}, bgAngle = 0, bgGridOff = 0;
+    function resizeBg() {
+      bgW = bgC.width = window.innerWidth; bgH = bgC.height = window.innerHeight;
+      if (bgStars.length === 0) {
+        for (let i = 0; i < 42; i++) bgStars.push({ x: Math.random() * bgW, y: Math.random() * bgH, r: Math.random() * 2 + 0.8, vy: Math.random() * 0.5 + 0.2, col: i % 2 === 0 ? '#00f3ff' : '#ff007f' });
+        for (let i = 0; i < 26; i++) bgTrail.push({ x: bgW / 2 - i * 8, y: bgH / 2 });
+        bgTarget = { x: Math.random() * (bgW - 80) + 40, y: Math.random() * (bgH - 80) + 40 };
+      }
+    }
+    window.addEventListener('resize', resizeBg); resizeBg();
+
+    function animBg() {
+      bgCtx.clearRect(0, 0, bgW, bgH);
+      const isFury = running && combo >= 5;
+      const spd = running ? (isFury ? 1.8 : 0.65 + (cycle - 1) * 0.25) : 0.45;
+      const gridCol = isFury ? 'rgba(255, 85, 0, 0.13)' : (running && cycle >= 4 ? 'rgba(255, 0, 127, 0.09)' : (running && cycle >= 2 ? 'rgba(253, 203, 110, 0.07)' : 'rgba(0, 243, 255, 0.06)'));
+
+      bgGridOff = (bgGridOff + spd) % 44;
+      bgCtx.strokeStyle = gridCol; bgCtx.lineWidth = 1;
+      for (let x = bgGridOff; x < bgW; x += 44) { bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, bgH); bgCtx.stroke(); }
+      for (let y = bgGridOff; y < bgH; y += 44) { bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(bgW, y); bgCtx.stroke(); }
+
+      bgStars.forEach(s => {
+        s.y -= s.vy * (running ? (isFury ? 3.2 : 1 + cycle * 0.35) : 1);
+        if (s.y < -10) { s.y = bgH + 10; s.x = Math.random() * bgW; }
+        bgCtx.globalAlpha = running ? (isFury ? 0.65 : 0.38) : 0.45;
+        bgCtx.fillStyle = isFury ? '#ff5500' : (running && cycle >= 3 ? '#ffd700' : s.col);
+        bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, 7); bgCtx.fill();
+      });
+
+      if (running && (isFury || cycle >= 2)) {
+        const pulse = 0.08 + Math.sin(Date.now() / (isFury ? 140 : 320)) * 0.04;
+        const grad = bgCtx.createRadialGradient(bgW / 2, bgH / 2, bgW * 0.22, bgW / 2, bgH / 2, bgW * 0.72);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, isFury ? 'rgba(255, 65, 0, ' + (pulse + 0.1) + ')' : 'rgba(108, 92, 231, ' + pulse + ')');
+        bgCtx.globalAlpha = 1; bgCtx.fillStyle = grad; bgCtx.fillRect(0, 0, bgW, bgH);
+      }
+
+      if (!running) {
+        const head = bgTrail.at(0), want = Math.atan2(bgTarget.y - head.y, bgTarget.x - head.x);
+        let diff = want - bgAngle;
+        while (diff > Math.PI) diff -= 6.283; while (diff < -Math.PI) diff += 6.283;
+        bgAngle += diff * 0.06;
+        const nx = head.x + Math.cos(bgAngle) * 3.1, ny = head.y + Math.sin(bgAngle) * 3.1;
+        bgTrail.unshift({ x: nx, y: ny }); bgTrail.pop();
+        if (Math.hypot(bgTarget.x - nx, bgTarget.y - ny) < 26) bgTarget = { x: Math.random() * (bgW - 80) + 40, y: Math.random() * (bgH - 80) + 40 };
+        bgCtx.globalAlpha = 0.85; bgCtx.shadowBlur = 16; bgCtx.shadowColor = '#ffd700'; bgCtx.fillStyle = '#ffd700';
+        bgCtx.beginPath(); bgCtx.arc(bgTarget.x, bgTarget.y, 5 + Math.sin(Date.now() / 180) * 1.5, 0, 7); bgCtx.fill();
+        for (let i = bgTrail.length - 1; i > 0; i--) {
+          const p0 = bgTrail.at(i), p1 = bgTrail.at(i - 1), t = 1 - i / bgTrail.length;
+          bgCtx.globalAlpha = t * 0.42; bgCtx.shadowBlur = 12; bgCtx.shadowColor = '#00f3ff'; bgCtx.strokeStyle = i % 2 === 0 ? '#00f3ff' : '#6c5ce7';
+          bgCtx.lineWidth = Math.max(2, 11 * t); bgCtx.lineCap = 'round';
+          bgCtx.beginPath(); bgCtx.moveTo(p0.x, p0.y); bgCtx.lineTo(p1.x, p1.y); bgCtx.stroke();
+        }
+      }
+      bgCtx.shadowBlur = 0; bgCtx.globalAlpha = 1;
+      requestAnimationFrame(animBg);
+    }
+    animBg();
+
     document.getElementById('startBtn').onclick = start; document.getElementById('pauseTop').onclick = togglePause;
     document.getElementById('resumeBtn').onclick = togglePause; document.getElementById('restartBtn').onclick = start; document.getElementById('menuBtn').onclick = toMenu;
     updateRefUI(); updateNickUI(); draw();
