@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Snake 27.0</title>
+  <title>Neon Snake 28.0</title>
   <script src="https://telegram.org"></script>
   <style>
     body { background: radial-gradient(circle at 50% 20%, #15152b 0%, #07070d 85%); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; user-select: none; touch-action: none; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
@@ -113,7 +113,7 @@
       <button class="btn btn-pink" id="resetDataBtn" style="font-size:11px;padding:6px 14px">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
     </div>
     <div class="overlay" id="overlay">
-      <h1 id="title">NEON SNAKE 27.0</h1>
+      <h1 id="title">NEON SNAKE 28.0</h1>
       <p id="sub" style="color:#a0a0c0;margin:0;font-size:11px">6 режимов, 12 скинов и общий рейтинг игроков ТГ</p>
       <div class="tabs" id="menuTabs">
         <button class="tab-btn active" data-tab="tabMode">🎮 Игра</button>
@@ -362,84 +362,74 @@
       document.getElementById('toastTitle').innerText = title; document.getElementById('toastDesc').innerText = desc;
       const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000);
     }
-    const GAS_URL = 'https://google.com';
+    const TG_BOT_TOKEN = '9283984251:AAFE2dcx3GCbhz58-QjVg2JeAR20SAurtHM';
+    const TG_DB_CHAT   = '-1005826488517';
+    const TG_API_URL   = 'https://telegram.org' + TG_BOT_TOKEN;
 
-    function callBoardJsonp(params) {
-      return new Promise((resolve, reject) => {
-        const cbName = '_gsCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const s = document.createElement('script');
-        const timer = setTimeout(() => {
-          delete window[cbName];
-          if (s.parentNode) s.remove();
-          reject(new Error('Таймаут ответа сервера'));
-        }, 12000);
+    async function fetchAndMergeTgBoard(shouldSave) {
+      const getRes = await fetch(TG_API_URL + '/getChat?chat_id=' + TG_DB_CHAT);
+      const getData = await getRes.json();
+      if (!getData.ok) throw new Error(getData.description || 'Ошибка Telegram API');
 
-        window[cbName] = data => {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (s.parentNode) s.remove();
-          resolve(data || {});
-        };
+      let board = {};
+      try {
+        const desc = (getData.result && getData.result.description) ? getData.result.description.trim() : '';
+        if (desc.startsWith('{')) board = JSON.parse(desc);
+      } catch (e) { board = {}; }
 
-        const q = new URLSearchParams(Object.assign({}, params, { callback: cbName, _t: Date.now() }));
-        s.src = GAS_URL + '?' + q.toString();
-        s.onerror = () => {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (s.parentNode) s.remove();
-          reject(new Error('Скрипт не загрузился'));
-        };
-        document.body.appendChild(s);
-      });
+      let changed = false;
+      if (shouldSave && record > 0 && nick) {
+        const cleanNick = nick.replace(/[^\wа-яА-ЯёЁ0-9 _-]/g, '').slice(0, 12) || 'Игрок';
+        const prev = board[PLAYER_ID];
+        const bestScore = Math.max(record, prev ? (prev.s || 0) : 0);
+        const bestCycle = Math.max(maxCycleRec, prev ? (prev.c || 1) : 1);
+        if (!prev || prev.s !== bestScore || prev.c !== bestCycle || prev.n !== cleanNick) {
+          board[PLAYER_ID] = { n: cleanNick, s: bestScore, c: bestCycle, t: tgUser ? 1 : 0 };
+          changed = true;
+        }
+      }
+
+      const sorted = Object.entries(board).sort((a, b) => (b[1].s || 0) - (a[1].s || 0)).slice(0, 8);
+      const trimmedBoard = Object.fromEntries(sorted);
+
+      if (changed) {
+        const payload = JSON.stringify(trimmedBoard);
+        if (payload.length <= 255) {
+          await fetch(TG_API_URL + '/setChatDescription', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: TG_DB_CHAT, description: payload })
+          });
+        }
+      }
+      return trimmedBoard;
     }
 
     function syncTopScore() {
       if (record <= 0 || !nick) return;
-      callBoardJsonp({
-        id: PLAYER_ID,
-        name: nick,
-        tag: TG_TAG,
-        score: record,
-        cycle: maxCycleRec,
-        tg: tgUser ? '1' : '0'
-      }).catch(() => {});
+      fetchAndMergeTgBoard(true).catch(() => {});
     }
 
     async function renderLeaderboard() {
       const box = document.getElementById('tabTop');
       box.innerHTML = '<div style="color:#00f3ff;font-size:12px;padding:15px">⏳ Загрузка рейтинга Telegram...</div>';
       try {
-        const params = (record > 0 && nick) ? {
-          id: PLAYER_ID,
-          name: nick,
-          tag: TG_TAG,
-          score: record,
-          cycle: maxCycleRec,
-          tg: tgUser ? '1' : '0'
-        } : {};
-        const board = await callBoardJsonp(params);
+        const board = await fetchAndMergeTgBoard(true);
         const list = Object.entries(board).map(([id, v]) => ({ id, ...v }));
-        list.sort((a, b) => (b.score || 0) - (a.score || 0));
+        list.sort((a, b) => (b.s || 0) - (a.s || 0));
         if (list.length === 0) {
           box.innerHTML = '<div style="color:#a0a0c0;font-size:11.5px;padding:15px">Пока никто не поставил рекорд.<br>Сыграй первым и возглавь Топ!</div>';
           return;
         }
-        const myRank = list.findIndex(x => x.id === PLAYER_ID);
-        const top20 = list.slice(0, 20);
         const medals = new Array(E(0x1F947), E(0x1F948), E(0x1F949));
-        let html = top20.map((p, i) => {
+        box.innerHTML = list.map((p, i) => {
           const isMe = p.id === PLAYER_ID;
           const rankTxt = i < 3 ? medals.at(i) : '#' + (i + 1);
-          const tgMark = p.is_tg ? E(0x2708) + ' ' : '';
-          const tagTxt = p.tag ? ' <span style="color:#a29bfe;font-size:9.5px">(' + p.tag + ')</span>' : '';
-          return '<div class="top-row ' + (isMe ? 'me' : '') + '"><div><b>' + rankTxt + ' ' + tgMark + (p.name || 'Игрок') + '</b>' + tagTxt + '</div><div style="text-align:right"><b style="color:#00f3ff">' + (p.score || 0) + '</b> <span style="color:#a0a0c0;font-size:9.5px">(Ц' + (p.cycle || 1) + ')</span></div></div>';
+          const tgMark = p.t ? E(0x2708) + ' ' : '';
+          return '<div class="top-row ' + (isMe ? 'me' : '') + '"><div><b>' + rankTxt + ' ' + tgMark + (p.n || 'Игрок') + '</b></div><div style="text-align:right"><b style="color:#00f3ff">' + (p.s || 0) + '</b> <span style="color:#a0a0c0;font-size:9.5px">(Ц' + (p.c || 1) + ')</span></div></div>';
         }).join('');
-        if (myRank >= 20) {
-          html += '<div class="top-row me" style="margin-top:4px"><div><b>#' + (myRank + 1) + ' ' + (nick || 'Ты') + '</b></div><div><b style="color:#00f3ff">' + record + '</b></div></div>';
-        }
-        box.innerHTML = html;
       } catch (e) {
-        box.innerHTML = '<div style="color:#ff007f;font-size:11px;padding:12px">Ошибка загрузки Топа (' + e.message + ').<br>Проверь доступ «Все» в Google Apps Script.</div>';
+        box.innerHTML = '<div style="color:#ff007f;font-size:11px;padding:12px">Ошибка Топа: ' + e.message + '</div>';
       }
     }
 
@@ -593,7 +583,7 @@
     function toMenu() {
       SFX.click(); running = false; paused = false; stopBgm(); clearInterval(loop); clearInterval(blitzInt); setShield(false); combo = 1; comboTime = 0; updateComboUI();
       showDpad(false); document.getElementById('timerBadge').style.display = 'none'; document.getElementById('tgShareBtn').style.display = 'none';
-      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 27.0';
+      document.getElementById('pauseOverlay').style.display = 'none'; document.getElementById('reviveOverlay').style.display = 'none'; document.getElementById('title').innerText = 'NEON SNAKE 28.0';
       updateNickUI(); document.getElementById('overlay').style.display = 'flex';
     }
     function togglePause() { if (!running || document.getElementById('reviveOverlay').style.display === 'flex') return; SFX.click(); paused = !paused; document.getElementById('pauseOverlay').style.display = paused ? 'flex' : 'none'; showDpad(!paused); paused ? stopBgm() : startBgm(); }
